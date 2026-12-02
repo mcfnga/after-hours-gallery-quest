@@ -26,6 +26,10 @@ Progress saves automatically in the player's browser (localStorage), per device.
 
 Room layouts are loosely inspired by the published visitor floor plans. All art, sprites, music, and sound are original and generated in code; no collection images are included.
 
+## Artworks
+
+Twelve real West Building paintings hang in the galleries that match their real locations. Face one and press A to see an 8-bit version with its title, artist, date, medium, gallery and a short note. Titles, dates, media and gallery numbers come from the [NGA open data](https://github.com/NationalGalleryOfArt/opendata) snapshot of 2026-12-01; the pixel art is hand-drawn interpretation, not reproductions.
+
 ## Run locally
 
 The game is one self-contained file. Open `index.html` in a browser, or serve the folder:

@@ -141,6 +141,78 @@ IC.map=shape(16,16,g=>{g.rect(1,2,14,12,'#5a4a2a');g.rect(2,3,12,10,'#efe2b8');g
 IC.heart=shape(16,16,g=>{g.ell(5,6,4.5,4.5,'#5a0e18');g.ell(11,6,4.5,4.5,'#5a0e18');g.poly([[1,7],[15,7],[8,15]],'#5a0e18');g.ell(5,6,3.5,3.5,'#e0334a');g.ell(11,6,3.5,3.5,'#e0334a');g.poly([[2,7],[14,7],[8,13.5]],'#e0334a');g.rect(4,4,2,2,'#ffb3bf')});
 IC.baton=shape(16,16,g=>{g.poly([[2,13],[12,3],[14,5],[4,15]],'#0d0d14');g.poly([[3,13],[12,4],[13,5],[4,14]],'#3a3a48');g.rect(3,11,3,3,'#8a6a22')});
 const HEART=[".kk.kk.","krrkrrk","krrrrrk",".krrrk.","..krk..","...k..."];
+
+// ================= real artworks (data: NGA open data, snapshot 2026-12-01) =================
+function art(w,h,fn){return shape(w,h,(p,g)=>{p.noise=(x,y,ww,hh,cols,d,seed)=>{for(let j=0;j<hh;j++)for(let i=0;i<ww;i++){const r=hash(x+i+seed*97,y+j+seed*31);if(r<d)p.px(x+i,y+j,cols[(r*1000|0)%cols.length])}};
+ p.line=(x0,y0,x1,y1,col,t=1)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++)p.rect(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),t,t,col)};fn(p,g)})}
+const ART={
+ ginevra:{t:"Ginevra de' Benci",a:'Leonardo da Vinci',d:'c. 1474/1478',m:'Oil on panel',g:'West Building Main Floor, Gallery 6',n:'The only painting by Leonardo in the Americas. The spiky juniper behind her is a pun on her name: ginepro is Italian for juniper.',
+  img:art(32,40,p=>{p.rect(0,0,32,40,'#2f3d2a');p.rect(0,0,6,26,'#a9b7b0');p.rect(26,0,6,26,'#a9b7b0');p.rect(0,15,6,3,'#8fa3a8');p.rect(26,14,6,3,'#8fa3a8');p.noise(5,0,22,28,['#1f2a1c','#3f5034','#4a5e3a'],.55,1);
+   p.ell(16,13,8,9,'#7a3e1a');p.noise(8,5,16,16,['#9a5224','#6a3414'],.35,2);p.ell(16,15,5.5,7,'#efe0c8');p.rect(13,14,2,1,'#6b5a4a');p.rect(18,14,2,1,'#6b5a4a');p.px(16,17,'#d8c4aa');p.rect(15,19,3,1,'#c09a88');
+   p.rect(14,21,4,5,'#ebd8be');p.poly([[3,40],[8,27],[14,25],[18,25],[24,27],[29,40]],'#6a4a2e');p.poly([[8,27],[14,24],[12,31]],'#151515');p.poly([[24,27],[18,24],[20,31]],'#151515');p.rect(15,28,2,12,'#3a2a1a')})},
+ stgeorge:{t:'Saint George and the Dragon',a:'Raphael',d:'c. 1506',m:'Oil on panel',g:'West Building Main Floor, Gallery 20',n:'A tiny panel, about the size of a sheet of paper. Look for the blue garter tied below the knight’s knee.',
+  img:art(32,40,p=>{p.rect(0,0,32,24,'#c3d3e4');p.rect(0,0,32,7,'#dfe7ee');p.poly([[0,24],[0,17],[10,14],[20,18],[32,15],[32,24]],'#7d9a6a');p.ell(4,15,3,4,'#2f4a2a');p.ell(28,13,2.5,5,'#2f4a2a');p.rect(0,23,32,17,'#6f8f4a');p.noise(0,23,32,17,['#5f7f3e','#7f9f56'],.3,3);
+   p.rect(3,19,2,5,'#c84040');p.px(3,18,'#e8c8a8');p.ell(14,25,9,5.5,'#5a5a5a');p.ell(14,25,8,4.5,'#f2efe8');p.poly([[19,23],[24,15],[27,16],[23,25]],'#f2efe8');p.px(26,16,'#222');
+   [[8,28,7],[11,29,6],[17,28,7],[20,27,6]].forEach(([x,y,h])=>p.rect(x,y,2,h,'#e2ddd2'));p.rect(5,22,2,6,'#d8d0c0');
+   p.poly([[11,18],[7,24],[13,22]],'#b0302a');p.ell(14,18,3,4,'#5a6478');p.ell(14,13,2.5,2.5,'#7a8498');p.px(14,10,'#c03030');p.rect(14,21,2,6,'#5a6478');p.px(15,25,'#2a3aa8');
+   p.line(16,16,27,34,'#7a5a2a');p.ell(26,35,5,3,'#3f6a3a');p.ell(21,34,2.5,2,'#4f7a3a');p.poly([[26,32],[30,27],[29,33]],'#2f4f2a');p.px(20,34,'#c03030')})},
+ vermeer:{t:'A Lady Writing',a:'Johannes Vermeer',d:'c. 1665',m:'Oil on canvas',g:'West Building Main Floor, Gallery 50 A',n:'Fewer than 40 paintings by Vermeer survive. Notice the light on her yellow, ermine-trimmed jacket.',
+  img:art(32,36,p=>{p.rect(0,0,32,36,'#3c3a33');p.rect(1,2,19,11,'#1f1c18');p.rect(2,3,17,9,'#2e2a22');p.noise(2,3,17,9,['#4a4030','#3a3428'],.25,4);
+   p.ell(16,10,5,4.5,'#5a3a1e');p.px(13,8,'#f4f0e8');p.px(19,8,'#f4f0e8');p.ell(17,13,4,5,'#f0dcc0');p.px(15,12,'#4a3a2a');p.px(18,12,'#4a3a2a');p.px(17,16,'#c89a88');p.px(21,14,'#ffffff');
+   p.poly([[5,36],[9,19],[16,17],[24,19],[28,36]],'#e3bb40');p.noise(6,19,22,17,['#f0d060','#c8a030'],.2,5);p.rect(9,20,1,14,'#f4f0e8');p.rect(23,20,1,14,'#f4f0e8');[22,25,28,31].forEach(y=>{p.px(9,y,'#111');p.px(23,y+1,'#111')});
+   p.rect(0,26,32,10,'#3d4a63');p.noise(0,26,32,10,['#4d5a78','#2d3a50'],.25,6);p.rect(12,25,8,3,'#efe8d8');p.ell(17,24,2.5,1.5,'#f0dcc0');p.line(19,21,21,24,'#d8d0c0')})},
+ rembrandt:{t:'Self-Portrait',a:'Rembrandt van Rijn',d:'1659',m:'Oil on canvas',g:'West Building Main Floor, Gallery 51',n:'Painted when Rembrandt was 53, three years after his bankruptcy. Most of the light falls on his face.',
+  img:art(32,40,p=>{p.rect(0,0,32,40,'#21170e');p.ell(18,15,14,15,'#3e2c1a');p.ell(16,6,9,3.5,'#120d07');p.ell(16,14,6,7.5,'#c9905c');p.ell(13,15,3,6,'#9a6a40');p.rect(15,9,4,2,'#e0b07a');p.px(18,13,'#f0c890');
+   p.rect(13,13,2,1,'#3a2414');p.rect(18,13,2,1,'#3a2414');p.rect(14,18,4,1,'#7a4a2a');p.noise(11,16,10,6,['#b88050','#d8a070'],.2,7);
+   p.poly([[1,40],[5,24],[16,21],[27,24],[31,40]],'#1a120a');p.poly([[10,23],[16,21],[22,23],[16,27]],'#3a2a1c');p.ell(16,35,4,2.5,'#a87448')})},
+ daniel:{t:"Daniel in the Lions' Den",a:'Sir Peter Paul Rubens',d:'c. 1614/1616',m:'Oil on canvas',g:'West Building Main Floor, Gallery 45',n:'Rubens studied real lions to paint these. Look familiar? You just faced them.',
+  img:art(48,32,p=>{p.rect(0,0,48,32,'#3a2a1e');p.noise(0,0,48,26,['#4e3a28','#2e2016'],.4,8);p.ell(34,1,8,3,'#efe8cc');p.poly([[28,2],[40,2],[44,14],[26,14]],'#5a4630');p.rect(0,25,48,7,'#5a4630');
+   const lion=(x,y,f)=>{p.ell(x,y,6,3,'#b07a3a');p.ell(x+(f?-5:5),y-1,3.5,3.5,'#6e4420');p.ell(x+(f?-6:6),y-1,2,2,'#c99050');p.px(x+(f?-7:7),y-2,'#222')};
+   lion(8,12,0);lion(41,13,1);lion(9,22,0);lion(39,23,1);lion(16,28,0);lion(33,28,1);
+   p.ell(24,18,3,6,'#e8c8a0');p.ell(24,10,2.5,2.5,'#e8c8a0');p.px(24,8,'#3a2a1a');p.rect(22,6,1,5,'#e8c8a0');p.rect(26,6,1,5,'#e8c8a0');p.rect(21,21,7,3,'#f4f0e8')})},
+ parasol:{t:'Woman with a Parasol - Madame Monet and Her Son',a:'Claude Monet',d:'1875',m:'Oil on canvas',g:'West Building Main Floor, Gallery 85',n:'Monet painted his wife Camille and son Jean outdoors, catching the wind and quick-changing light in loose strokes.',
+  img:art(32,40,p=>{p.rect(0,0,32,40,'#8fb4dc');p.ell(8,8,9,3,'#eef2f6');p.ell(25,15,9,3,'#e4ecf4');p.ell(10,23,7,2,'#eef2f6');p.noise(0,0,32,30,['#a8c6e6','#7aa0cc'],.18,9);
+   p.poly([[0,40],[0,31],[14,26],[32,33],[32,40]],'#8fae4e');p.noise(0,27,32,13,['#d8c84a','#6f8e3a','#a8c45a'],.35,10);
+   p.poly([[13,37],[15,18],[19,18],[22,37]],'#f2f0ea');p.poly([[13,37],[15,18],[16,18],[15,37]],'#b8c4d4');p.ell(17,15,2,2.2,'#d8b89a');p.rect(16,13,3,1,'#e8eef4');
+   p.poly([[8,11],[10,7],[15,5],[20,7],[22,11]],'#4a7a52');p.rect(8,11,14,1,'#2f5a3a');p.rect(17,11,1,7,'#3a3a3a');
+   p.rect(25,30,2,5,'#e8e4dc');p.px(25,29,'#d8b89a');p.px(26,28,'#5a4a3a')})},
+ footbridge:{t:'The Japanese Footbridge',a:'Claude Monet',d:'1899',m:'Oil on canvas',g:'West Building Main Floor, Gallery 85',n:'The bridge crossed the lily pond in Monet’s own garden at Giverny, a view he painted again and again.',
+  img:art(40,40,p=>{p.rect(0,0,40,40,'#3f6a3a');p.noise(0,0,40,26,['#2f4a2a','#5a8a4a','#7aa85a','#9ac46a'],.7,11);p.rect(0,24,40,16,'#4a7a6a');p.noise(0,24,40,16,['#5a8a7a','#3a6a5a','#7aa890'],.4,12);
+   [[6,30],[16,34],[27,29],[34,35],[10,37],[22,38]].forEach(([x,y],i)=>{p.ell(x,y,3,1.2,'#6a9a4a');if(i%2==0)p.px(x,y-1,'#e8a0b0')});
+   for(let x=0;x<40;x++){const y=Math.round(12+Math.pow((x-20)/20,2)*10);p.rect(x,y,1,3,'#7aa86a');p.px(x,y,'#9ac88a');p.px(x,y-4,'#6a9a5a');if(x%4===0)p.rect(x,y-4,1,4,'#6a9a5a')}})},
+ vangogh:{t:'Self-Portrait',a:'Vincent van Gogh',d:'1889',m:'Oil on canvas',g:'West Building Main Floor, Gallery 83',n:'Painted in the asylum at Saint-Rémy, the year before he died. Even the background swirls with brushstrokes.',
+  img:art(32,40,p=>{p.rect(0,0,32,40,'#9ab8c8');for(let i=0;i<70;i++){const x=(hash(i,1)*30)|0,y=(hash(i,2)*38)|0;p.rect(x,y,2+(i%2),1,i%3?'#7a98b0':'#c0d4de')}
+   p.poly([[1,40],[5,26],[16,23],[27,26],[31,40]],'#4a6a9a');for(let i=0;i<25;i++)p.rect(4+((hash(i,5)*24)|0),26+((hash(i,6)*13)|0),1,2,'#35558a');
+   p.rect(13,23,6,2,'#f0ece0');p.ell(16,15,6,8,'#d8b878');p.noise(10,8,12,14,['#c8a868','#a8a868','#e8c888'],.3,13);p.ell(16,7,6,3,'#c86a2a');p.poly([[11,18],[21,18],[19,24],[13,24]],'#c8783a');
+   p.rect(13,13,2,1,'#3a5a5a');p.rect(18,13,2,1,'#3a5a5a');p.px(16,16,'#b88a58')})},
+ watson:{t:'Watson and the Shark',a:'John Singleton Copley',d:'1778',m:'Oil on canvas',g:'West Building Main Floor, Gallery 60 B',n:'Based on a real 1749 shark attack in Havana harbor. Watson lost a leg, survived, and later became Lord Mayor of London.',
+  img:art(48,32,p=>{p.rect(0,0,48,13,'#b0bab4');p.rect(0,9,48,4,'#8a8878');[6,12,30,44].forEach(x=>p.rect(x,1,1,10,'#4a4a48'));p.rect(0,12,48,20,'#3f6a6a');p.noise(0,12,48,20,['#5a8a88','#2f5050'],.35,14);
+   p.poly([[14,14],[41,14],[39,20],[16,20]],'#4a3a2a');[[18,'#2a2a3a'],[22,'#b03a2a'],[26,'#2a2a3a'],[31,'#e8e0d0'],[35,'#2a2a3a']].forEach(([x,c],i)=>{p.rect(x,9+(i%2),2,5,c);p.px(x,8+(i%2),'#d8b090')});
+   p.line(36,4,29,17,'#7a5a2a');p.line(22,13,14,20,'#d8b090');p.ell(11,22,5,2,'#ece0cc');p.px(6,21,'#e8c860');p.px(7,21,'#e8c860');
+   p.ell(13,28,9,3,'#5a6a6a');p.poly([[4,26],[9,28],[4,30]],'#c87a7a');p.px(6,27,'#fff');p.px(6,29,'#fff');p.px(10,27,'#111')})},
+ wivenhoe:{t:'Wivenhoe Park, Essex',a:'John Constable',d:'1816',m:'Oil on canvas',g:'West Building Main Floor, Gallery 57',n:'Constable painted this country estate for its owner. Spot the cows on the meadow and the swans on the lake.',
+  img:art(48,28,p=>{p.rect(0,0,48,16,'#9fb8d0');p.ell(14,5,9,3,'#eef0f0');p.ell(34,8,10,3,'#d8dee4');p.ell(26,3,6,2,'#f4f4f4');p.rect(0,12,48,4,'#3f5a34');p.noise(0,11,48,5,['#2f4a2a','#4f6a3a'],.5,15);
+   p.rect(36,11,5,3,'#e8e4dc');p.rect(0,16,48,12,'#6a8a3a');p.ell(26,19,17,2.5,'#9ab0c0');p.px(22,19,'#fff');p.px(29,18,'#fff');p.rect(0,24,48,4,'#4a6a2a');
+   [[5,21],[9,22],[13,21]].forEach(([x,y],i)=>{p.rect(x,y,3,2,i%2?'#e8e4dc':'#7a4a2a');p.px(x+3,y,'#3a2a1a')});p.ell(4,9,6,8,'#2f4a2a')})},
+ skater:{t:'The Skater (Portrait of William Grant)',a:'Gilbert Stuart',d:'1782',m:'Oil on canvas',g:'West Building Main Floor, Gallery 59',n:'Stuart’s first full-length portrait. Showing it in London in 1782 made his name almost overnight.',
+  img:art(32,40,p=>{p.rect(0,0,32,40,'#b8bcc0');p.rect(0,0,32,10,'#c8ccd0');p.rect(0,20,32,6,'#7a7a70');p.noise(0,18,32,8,['#6a6a60','#8a8a80'],.4,16);[3,7,26].forEach(x=>p.rect(x,23,1,2,'#3a3a3a'));
+   p.rect(0,30,32,10,'#cfd4d6');p.noise(0,30,32,10,['#b0b8bc','#e0e4e6'],.3,17);
+   p.poly([[12,14],[20,14],[23,28],[10,28]],'#2a2a2e');p.rect(11,18,11,2,'#1a1a1e');p.rect(12,8,8,2,'#151515');p.rect(13,4,6,4,'#151515');p.ell(16,11,2.5,3,'#e8c8a8');p.rect(15,14,3,2,'#f0ece4');
+   p.line(14,28,10,36,'#3a3a3a',2);p.line(19,28,23,35,'#3a3a3a',2);p.rect(8,37,5,1,'#888');p.rect(22,36,5,1,'#888')})},
+ cat:{t:'Cat and Kittens',a:'American 19th Century',d:'c. 1872/1883',m:'Oil on millboard',g:'Not currently on view',n:'The artist is unknown. This calico and her kittens inspired the Lobby boss. Watch out for the yarn!',
+  img:art(48,32,(p,g)=>{p.rect(0,0,48,32,'#5a6e88');for(let y=2;y<22;y+=5)for(let x=(y%2)*3;x<48;x+=6)p.px(x,y,'#e8ecf2');p.rect(0,22,48,10,'#d8b44a');p.noise(0,22,48,10,['#c8a43a','#e8c45a'],.3,18);p.poly([[0,12],[14,10],[18,24],[0,24]],'#f2f0ea');
+   g.drawImage(SP.cat,6,6);g.drawImage(SP.kit1,33,14);p.ell(42,28,2.5,2.5,'#e79ab5')})},
+};
+const ARTPLACE={'wb1:2,0':[[4,'ginevra'],[11,'stgeorge']],'wb1:2,2':[[4,'rembrandt'],[11,'vermeer']],'wb1:1,2':[[7,'daniel']],'wb1:4,0':[[3,'parasol'],[6,'footbridge'],[12,'vangogh']],'wb1:4,2':[[12,'wivenhoe']],'wb1:5,2':[[4,'watson'],[11,'skater']],'wb0:5,1':[[7,'cat']]};
+const ARTN=Object.keys(ART).length;
+function drawWallArt(g){for(const[c,k]of room.art){const x=c*16,A=ART[k].img;g.fillStyle='#3a2a08';g.fillRect(x,0,16,14);g.fillStyle='#e3c066';g.fillRect(x+1,1,14,12);g.drawImage(A,0,0,A.width,A.height,x+2,2,12,10);g.fillStyle='#efe9da';g.fillRect(x+5,14,6,2)}}
+function artFacing(){if(P.dir!=='u')return null;const[fx,fy]=facingPoint(12),tx=Math.floor(fx/16),ty=Math.floor(fy/16);if(ty!==0)return null;const a=room.art.find(([c])=>c===tx);return a?a[1]:null}
+function drawArtView(){const A=ART[artView],im=A.img,w=im.width*2,h=im.height*2,side=im.height>=im.width,x=side?14:(W-w)/2,y=side?(H-h)/2:10;ctx.fillStyle='#0b0f22f6';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#3a2a08';ctx.fillRect(x-7,y-7,w+14,h+14);ctx.fillStyle='#e3c066';ctx.fillRect(x-6,y-6,w+12,h+12);ctx.fillStyle='#8a6a22';ctx.fillRect(x-2,y-2,w+4,h+4);ctx.drawImage(im,x,y,w,h);
+ const tx=side?x+w+16:10,cw=side?Math.floor((W-tx-6)/8):30;let ty=side?12:y+h+11;const line=(s,c)=>{if(ty>H-12)return;txt(s,tx,ty,c,false);ty+=9};
+ const gal=A.g.replace('West Building ','');wrap(A.t,cw).forEach(l=>line(l,'#f0d27a'));wrap(A.a,cw).forEach(l=>line(l,'#ffffff'));if(side){line(A.d,'#c9d0f0');line(A.m,'#c9d0f0')}else line(A.d+' · '+A.m,'#c9d0f0');wrap(gal,cw).forEach(l=>line(l,'#9fd09f'));ty+=3;wrap(A.n,cw).forEach(l=>line(l,'#dddddd'));
+ if((frame>>4)%2){ctx.font='8px '+FONT;const s2=(isTouch?'A':'Z')+': close';txt(s2,W-ctx.measureText(s2).width-8,H-11,'#8a8fb0',false)}}
+
 const HF=mk(HEART,{r:'#e0334a'}),HE=mk(HEART,{r:'#3a2030'}),HH=mk(HEART.map(r=>r.split('').map((c,i)=>c==='r'&&i>3?'q':c).join('')),{r:'#e0334a',q:'#3a2030'});
 
 // ================= world data =================
@@ -177,10 +249,10 @@ wb0:{name:'West Building · Ground Floor',theme:'wb',music:'dungeon',rooms:{
 wb1:{name:'West Building · Main Floor',theme:'wb',music:'dungeon',rooms:{
  '3,1':{name:'Rotunda',doors:{w:'o',e:'o',s:'o'},exits:{s:['garden','3,1',9,6]},npcs:[{x:8,y:6,k:'cons'}],t:["..............","...T......T...",".T..........T.","......WW......","......WW......",".T..........T.","...T......T...","..............",".............."]},
  '4,1':{name:'East Sculpture Hall',doors:{w:'o',e:'k',s:'o',n:'o'},e:[['bust',4,4],['bust',9,4],['blob',6,2],['blob',7,6]],t:HALL},
- '4,0':{name:'French Paintings G84–G93',dark:true,shutter:true,doors:{s:'o'},e:[['shade',4,4],['shade',10,4],['shade',7,1]],chest:{x:7,y:4,item:'key',hidden:'clear'},t:["..............","..............","..TT..TT..TT..","..............","..............","..............","..TT..TT..TT..","..............",".............."]},
+ '4,0':{name:'French Paintings G83–G93',dark:true,shutter:true,doors:{s:'o'},e:[['shade',4,4],['shade',10,4],['shade',7,1]],chest:{x:7,y:4,item:'key',hidden:'clear'},t:["..............","..............","..TT..TT..TT..","..............","..............","..............","..TT..TT..TT..","..............",".............."]},
  '4,2':{name:'Spanish & British Paintings G52–G57',doors:{n:'o'},e:[['blob',11,7],['blob',1,7]],chest:{x:12,y:4,item:'rope',hidden:'switch'},t:["..............","..T.......T...","..T..B....T...","..T.......T...","..T..TT...T...","..T....S..T...","..TTTT.TTTT...","..............",".............."]},
  '5,1':{name:'East Garden Court',doors:{w:'k',s:'o'},e:[['putto',10,1],['putto',10,7]],chest:{x:6,y:3,item:'key'},t:POOL},
- '5,2':{name:'American Paintings G60–G71',doors:{n:'o'},e:[['knight',3,3],['knight',10,5],['blob',6,6]],chest:{x:12,y:7,item:'map'},t:["..............","..TT......TT..","..............","..............","..............","..............","..............","..TT......TT..",".............."]},
+ '5,2':{name:'American Paintings G59–G71',doors:{n:'o'},e:[['knight',3,3],['knight',10,5],['blob',6,6]],chest:{x:12,y:7,item:'map'},t:["..............","..TT......TT..","..............","..............","..............","..............","..............","..TT......TT..",".............."]},
  '2,1':{name:'West Sculpture Hall',doors:{e:'o',w:'k',n:'o',s:'k'},e:[['knight',4,3],['knight',9,5],['putto',6,2],['putto',7,6]],t:HALL},
  '2,0':{name:'Italian Renaissance G1–G13',doors:{s:'o'},e:[['putto',3,3],['putto',10,3],['putto',5,6],['putto',8,6]],chest:{x:6,y:1,item:'key'},t:["..............","..............","..T........T..","..............","....T....T....","..............","..T........T..","..............",".............."]},
  '1,1':{name:'West Garden Court',doors:{e:'k'},e:[['putto',3,1],['putto',10,7]],chest:{x:7,y:3,item:'bossKey'},t:mirror(POOL)},
@@ -288,7 +360,7 @@ function layout(){const portrait=innerHeight>innerWidth;const row=document.getEl
 addEventListener('resize',layout);layout();
 
 // ================= game state =================
-let mode='title',titleSel=0,frame=0,room=null,P=null,dialog=null,fade=null,scroll=null,pauseSel=0,deadT=0,endT=0,bannerT=0,bannerTxt='';
+let artView=null,mode='title',titleSel=0,frame=0,room=null,P=null,dialog=null,fade=null,scroll=null,pauseSel=0,deadT=0,endT=0,bannerT=0,bannerTxt='';
 const [bgC,bgG]=mkc(W,H),[bg2C,bg2G]=mkc(W,H),[darkC,darkG]=mkc(W,H);
 
 function mkPlayer(x,y){return{x,y,dir:'d',walk:0,atk:0,inv:0,kbx:0,kby:0,kbt:0,fall:0,beam:0,rope:null,pull:false,push:0,warpLock:true,moving:false}}
@@ -309,7 +381,7 @@ function placeChest(){const D=room.D,c=D.chest;if(!c)return;const o=room.o,k='ch
 function placeAfter(){const D=room.D;if(D.after&&F('boss:'+room.mapId))room.tiles[D.after.y+1][D.after.x+1]='X'}
 function enterRoom(mapId,key,px,py){
  const M=MAPS[mapId],D=M.rooms[key];
- room={mapId,key,M,D,o:M.over?0:1,ents:[],crates:[],proj:[],pick:[],parts:[],npcs:[],entry:{x:px,y:py},hx:mapId.length*31+key.charCodeAt(0)*7,hy:key.charCodeAt(2)*13,bossT:0,msgCd:0,hinted:{}};
+ room={art:ARTPLACE[mapId+':'+key]||[],mapId,key,M,D,o:M.over?0:1,ents:[],crates:[],proj:[],pick:[],parts:[],npcs:[],entry:{x:px,y:py},hx:mapId.length*31+key.charCodeAt(0)*7,hy:key.charCodeAt(2)*13,bossT:0,msgCd:0,hinted:{}};
  room.tiles=buildTiles();
  room.tiles.forEach((r,y)=>r.forEach((c,x)=>{if(c==='B'){r[x]='.';room.crates.push({x:x*16,y:y*16,mx:0,my:0,mt:0,lock:false})}}));
  if(F('sw:'+mapId+':'+key)){room.tiles.forEach((r,y)=>r.forEach((c,x)=>{if(c==='S'&&room.crates[0]){room.crates[0].x=x*16;room.crates[0].y=y*16;room.crates[0].lock=true}}))}
@@ -331,7 +403,7 @@ function tile(tx,ty){if(tx<0||ty<0||tx>15||ty>10)return '.';return room.tiles[ty
 const SOLID=new Set('#ftwWqbkmuTCcOLMHF'.split(''));
 
 // ================= tile rendering =================
-function renderBg(g=bgG,r=room){const prevRoom=room;room=r;g.clearRect(0,0,W,H);for(let y=0;y<11;y++)for(let x=0;x<16;x++)drawTile(g,room.tiles[y][x],x,y);room=prevRoom}
+function renderBg(g=bgG,r=room){const prevRoom=room;room=r;g.clearRect(0,0,W,H);for(let y=0;y<11;y++)for(let x=0;x<16;x++)drawTile(g,room.tiles[y][x],x,y);if(room.art)drawWallArt(g);room=prevRoom}
 function grass(g,x,y,tx,ty){g.fillStyle='#3d8445';g.fillRect(x,y,16,16);const h=hash(tx*3+room.hx,ty*5+room.hy);g.fillStyle='#4b9652';for(let i=0;i<5;i++){const a=hash(tx*7+i,ty*11+i+room.hy);g.fillRect(x+((a*16)|0),y+((h*97*(i+1))%14|0),1,2)}g.fillStyle='#347a3c';g.fillRect(x+((h*13)|0),y+((h*29)%15|0),2,1)}
 function floorT(g,x,y,tx,ty){const th=room.M.theme;if(th==='garden'){grass(g,x,y,tx,ty);return}const TH=THEMES[th];
  if(room.D.night){g.fillStyle=((tx+ty)&1)?'#8d8a96':'#97949f';g.fillRect(x,y,16,16);g.fillStyle='#7a7784';g.fillRect(x,y,16,1);g.fillRect(x,y,1,16);return}
@@ -360,7 +432,7 @@ function drawTile(g,ch,tx,ty){const x=tx*16,y=ty*16,th=room.M.theme,TH=THEMES[th
   if(th==='wb'){g.fillStyle=TH.wd;g.fillRect(x,y+11,16,1);g.fillStyle=TH.wl;g.fillRect(x,y+12,16,1)}
   else{g.fillStyle=TH.wd;if((tx+ty)%3===0)for(let i=0;i<16;i+=2)g.fillRect(x+i,y+15-i,1,1)}
   const below=tile(tx,ty+1),edge=ty===0&&below!=='#'&&below!=='D'&&tx>1&&tx<14;
-  if(edge&&h<.5)paint(g,x+2,y+2,h);
+  if(edge&&h<.5&&!(room.art&&room.art.length))paint(g,x+2,y+2,h);
   if(ty===10&&tile(tx,ty-1)!=='#'){g.fillStyle=TH.wd;g.fillRect(x,y,16,2)}
   break}
  case 'T':floorT(g,x,y,tx,ty);if(th==='eb'){g.fillStyle='#1b1b2f';g.fillRect(x+1,y+5,14,11);g.fillStyle='#f2f2ee';g.fillRect(x+2,y+6,12,9);g.fillStyle='#d4d4ce';g.fillRect(x+2,y+12,12,3);
@@ -464,6 +536,7 @@ function update(){frame++;
  if(scroll){scroll.t++;if(scroll.t>=scroll.n)scroll=null;return}
  if(dialog){const d=dialog,page=d.pages[d.pg],len=page.join('').length;if(d.ch<len){d.ch+=1.5;if(frame%3===0)sfx('text');if(pressed('a')||pressed('b'))d.ch=len}
   else if(pressed('a')||pressed('b')||pressed('start')){d.pg++;d.ch=0;if(d.pg>=d.pages.length){dialog=null;if(d.after)d.after()}}return}
+ if(mode==='art'){if(pressed('a')||pressed('b')||pressed('start')){mode='play';sfx('menu')}return}
  if(mode==='pause'){if(pressed('a')&&!room.M.over){mode='play';const ck=S.ck;fade={t:0,to:ck,ck:false};sfx('door');return}if(pressed('start')||pressed('b')){mode='play';sfx('menu')}if(pressed('swap')||pressed('left')||pressed('right'))swapItem();return}
  if(pressed('start')){mode='pause';sfx('menu');return}
  if(pressed('swap'))swapItem();
@@ -529,6 +602,7 @@ function doorAt(tx,ty){for(const d in DOORPOS)for(const[x,y]of DOORPOS[d])if(x==
 function unlock(d){S.f[doorFlag(room.mapId,room.key,d)]=1;S.f[doorFlag(room.mapId,nbr(room.key,d),OPP[d])]=1;sfx('door');for(const[x,y]of DOORPOS[d])room.tiles[y][x]='D';renderBg();save()}
 function interact(){const[fx,fy]=facingPoint(12),tx=Math.floor(fx/16),ty=Math.floor(fy/16);
  if(tile(tx,ty)==='C'){room.tiles[ty][tx]='c';S.f['ch:'+room.mapId+':'+room.key]=1;renderBg();give(room.D.chest.item);return true}
+ const ak=artFacing();if(ak){artView=ak;mode='art';if(!S.f['art:'+ak]){S.f['art:'+ak]=1;save()}sfx('menu');return true}
  for(const n of room.npcs){if(ov([fx-4,fy-4,8,8],[n.x,n.y,16,16])){const turn={u:'d',d:'u',l:'r',r:'l'};n.dir=turn[P.dir];say(npcText(n.k));return true}}
  return false}
 function useItem(){if(!S.sel)return;if(S.sel==='flashlight'){P.beam=26;sfx('beam')}
@@ -656,6 +730,8 @@ function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(
  if(fade){const a=fade.t<14?fade.t/14:1-(fade.t-14)/14;ctx.fillStyle=`rgba(0,0,0,${a})`;ctx.fillRect(0,0,W,H)}
  if(dialog)drawDialog();
  if(mode==='pause')drawPause();
+ if(mode==='art')drawArtView();
+ if(mode==='play'&&!dialog&&!fade&&!scroll&&artFacing()){const s3=(isTouch?'A':'Z')+': View artwork';ctx.font='8px '+FONT;const w3=ctx.measureText(s3).width+12;ctx.fillStyle='#000000c0';ctx.fillRect((W-w3)/2,H-40,w3,14);txt(s3,(W-w3)/2+6,H-37,'#f0d27a',false)}
  if(mode==='dead')drawDead();
  ctx.restore()}
 function drawAnim(){for(let y=0;y<11;y++)for(let x=0;x<16;x++){const c=room.tiles[y][x];
@@ -723,6 +799,7 @@ function drawPause(){ctx.fillStyle='#0b0f22f2';ctx.fillRect(0,0,W,H);ctx.strokeS
  else{txt('Overworld',100,40,'#9fd09f')}
  const iy=74;txt('ITEMS',14,iy,'#f0d27a');let ix=14;[['baton',1],['flashlight',S.it.flashlight],['rope',S.it.rope]].forEach(([k,h])=>{if(!h)return;ctx.drawImage(IC[k],ix,iy+12);if(S.sel===k){ctx.strokeStyle='#7a9ae0';ctx.strokeRect(ix-1.5,iy+10.5,19,19)}ix+=24});
  if(!room.M.over){ctx.drawImage(IC.key,ix+6,iy+12);txt('x'+(S.keys[room.mapId]||0),ix+22,iy+16);if(S.bk[room.mapId])ctx.drawImage(IC.bossKey,ix+46,iy+12);if(S.mp[room.mapId])ctx.drawImage(IC.map,ix+64,iy+12)}
+ {const n=Object.keys(ART).filter(k=>S.f['art:'+k]).length;ctx.font='8px '+FONT;const s4='ART SEEN '+n+'/'+ARTN;txt(s4,W-ctx.measureText(s4).width-14,iy,'#f0d27a')}
  txt('RADIO TIP',14,iy+34,'#f0d27a');wrap(hint(),30).slice(0,5).forEach((l,i)=>txt(l,14,iy+44+i*9,'#ddd',false));if(!room.M.over)txt('A: back to entrance',14,H-12,'#8a8fb0',false);
  0}
 function drawDead(){ctx.fillStyle=`rgba(40,0,0,${Math.min(.85,deadT/60)})`;ctx.fillRect(0,0,W,H);if(deadT>40){ctxt('YOU NEED A BREAK',70,'#ffb3bf');if(deadT>90&&(frame>>4)%2)ctxt('PRESS A TO CONTINUE',96,'#fff')}}
