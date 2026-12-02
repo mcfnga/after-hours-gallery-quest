@@ -317,7 +317,9 @@ function enterRoom(mapId,key,px,py){
  (D.npcs||[]).forEach(n=>room.npcs.push({k:n.k,x:(n.x+room.o)*16,y:(n.y+room.o)*16}));
  if(D.boss){if(!F('boss:'+mapId))spawnBoss(D.boss);else if(!F('hc:'+mapId))room.pick.push({k:'heart',x:120,y:72,big:1})}
  else if(!(D.shutter&&F('clr:'+mapId+':'+key)))(D.e||[]).forEach(([t,x,y])=>spawn(t,(x+room.o)*16,(y+room.o)*16));
- room.shut=false;if((D.shutter||D.boss)&&room.ents.length)setShut(true);
+ room.shut=false;const dark=room.ents.some(e=>EN[e.t].armor)&&!S.it.flashlight;
+ if((D.shutter||D.boss)&&room.ents.length&&!dark)setShut(true);
+ if(dark&&(D.shutter||D.boss))setTimeout(()=>{if(room&&room.key===key&&!dialog)say(D.boss?'The lions shrug off everything you\u2019ve got. You\u2019ll need a bright light. Go back and find the Flashlight on the Ground Floor.':'Something is moving in the dark, and your baton passes right through it. Come back with a Flashlight.')},700);
  P.x=px;P.y=py;P.rope=null;P.pull=false;P.beam=0;P.atk=0;P.kbt=0;P.fall=0;P.warpLock=true;
  const vk='v:'+mapId+':'+key;if(!F(vk))S.f[vk]=1;
  if(mapId==='wb1')S.f.mall=1;if(mapId==='eb')S.f.eb=1;
@@ -462,7 +464,7 @@ function update(){frame++;
  if(scroll){scroll.t++;if(scroll.t>=scroll.n)scroll=null;return}
  if(dialog){const d=dialog,page=d.pages[d.pg],len=page.join('').length;if(d.ch<len){d.ch+=1.5;if(frame%3===0)sfx('text');if(pressed('a')||pressed('b'))d.ch=len}
   else if(pressed('a')||pressed('b')||pressed('start')){d.pg++;d.ch=0;if(d.pg>=d.pages.length){dialog=null;if(d.after)d.after()}}return}
- if(mode==='pause'){if(pressed('start')||pressed('b')){mode='play';sfx('menu')}if(pressed('swap')||pressed('left')||pressed('right'))swapItem();return}
+ if(mode==='pause'){if(pressed('a')&&!room.M.over){mode='play';const ck=S.ck;fade={t:0,to:ck,ck:false};sfx('door');return}if(pressed('start')||pressed('b')){mode='play';sfx('menu')}if(pressed('swap')||pressed('left')||pressed('right'))swapItem();return}
  if(pressed('start')){mode='pause';sfx('menu');return}
  if(pressed('swap'))swapItem();
  S.time+=1/60;if(bannerT)bannerT--;if(room.msgCd)room.msgCd--;
@@ -713,15 +715,15 @@ function drawDialog(){const d=dialog,page=d.pages[d.pg];const y=H-58;ctx.fillSty
  if(d.ch>=page.join('').length&&(frame>>4)%2){ctx.fillStyle='#d8b45a';ctx.fillRect(W-20,y+42,6,3);ctx.fillRect(W-19,y+45,4,1)}}
 function drawPause(){ctx.fillStyle='#0b0f22f2';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#d8b45a';ctx.lineWidth=2;ctx.strokeRect(4,4,W-8,H-8);
  ctxt(room.M.name.toUpperCase(),10,'#f0d27a');
- if(!room.M.over){const keys=Object.keys(room.M.rooms).map(roomKeyXY);const mx=Math.max(...keys.map(k=>k[0]))+1,my=Math.max(...keys.map(k=>k[1]))+1;const cw=Math.min(24,Math.floor(200/mx)),chh=14,ox=(W-mx*cw)/2,oy=28;
+ if(!room.M.over){const keys=Object.keys(room.M.rooms).map(roomKeyXY);const mx=Math.max(...keys.map(k=>k[0]))+1,my=Math.max(...keys.map(k=>k[1]))+1;const cw=Math.min(24,Math.floor(200/mx)),chh=12,ox=(W-mx*cw)/2,oy=28;
   for(const k in room.M.rooms){const[x,y]=roomKeyXY(k),vis=F('v:'+room.mapId+':'+k),known=vis||S.mp[room.mapId];if(!known)continue;const X=ox+x*cw,Y=oy+y*(chh+2);
    ctx.fillStyle=vis?'#4a5a8a':'#26304d';ctx.fillRect(X+1,Y,cw-2,chh);if(room.M.rooms[k].boss){ctx.fillStyle=F('boss:'+room.mapId)?'#666':'#c0392b';ctx.fillRect(X+cw/2-3,Y+4,6,6)}
    if(room.M.rooms[k].chest&&S.mp[room.mapId]&&!F('ch:'+room.mapId+':'+k)){ctx.fillStyle='#e3c066';ctx.fillRect(X+3,Y+3,3,3)}
    if(k===room.key&&(frame>>4)%2){ctx.fillStyle='#7fe07f';ctx.fillRect(X+cw/2-2,Y+5,4,4)}}}
  else{txt('Overworld',100,40,'#9fd09f')}
- const iy=80;txt('ITEMS',14,iy,'#f0d27a');let ix=14;[['baton',1],['flashlight',S.it.flashlight],['rope',S.it.rope]].forEach(([k,h])=>{if(!h)return;ctx.drawImage(IC[k],ix,iy+12);if(S.sel===k){ctx.strokeStyle='#7a9ae0';ctx.strokeRect(ix-1.5,iy+10.5,19,19)}ix+=24});
+ const iy=74;txt('ITEMS',14,iy,'#f0d27a');let ix=14;[['baton',1],['flashlight',S.it.flashlight],['rope',S.it.rope]].forEach(([k,h])=>{if(!h)return;ctx.drawImage(IC[k],ix,iy+12);if(S.sel===k){ctx.strokeStyle='#7a9ae0';ctx.strokeRect(ix-1.5,iy+10.5,19,19)}ix+=24});
  if(!room.M.over){ctx.drawImage(IC.key,ix+6,iy+12);txt('x'+(S.keys[room.mapId]||0),ix+22,iy+16);if(S.bk[room.mapId])ctx.drawImage(IC.bossKey,ix+46,iy+12);if(S.mp[room.mapId])ctx.drawImage(IC.map,ix+64,iy+12)}
- txt('RADIO TIP',14,iy+34,'#f0d27a');wrap(hint(),30).slice(0,5).forEach((l,i)=>txt(l,14,iy+44+i*9,'#ddd',false));
+ txt('RADIO TIP',14,iy+34,'#f0d27a');wrap(hint(),30).slice(0,5).forEach((l,i)=>txt(l,14,iy+44+i*9,'#ddd',false));if(!room.M.over)txt('A: back to entrance',14,H-12,'#8a8fb0',false);
  0}
 function drawDead(){ctx.fillStyle=`rgba(40,0,0,${Math.min(.85,deadT/60)})`;ctx.fillRect(0,0,W,H);if(deadT>40){ctxt('YOU NEED A BREAK',70,'#ffb3bf');if(deadT>90&&(frame>>4)%2)ctxt('PRESS A TO CONTINUE',96,'#fff')}}
 function drawTitle(){ctx.fillStyle='#0d1230';ctx.fillRect(0,0,W,H+HUD);
