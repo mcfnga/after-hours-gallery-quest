@@ -90,6 +90,7 @@ const SPR={guard:guardSet(null),
  docent:guardSet({n:'#1f6f6a',N:'#3aa39a',y:'#efe9da',g:'#3b3b46'}),
  cons:guardSet({n:'#d8d8d8',N:'#ffffff',y:'#7aaad0',h:'#8a8a8a',g:'#55596a'}),
  officer:guardSet({n:'#3a3f55',N:'#5a6386',y:'#ffd54a'})};
+{const st=["................",".....kkkkkk.....","....kwwwwwwk....","...kwccccccwk...","...kwCCccccwk...","...kwccccccwk...","....kwwwwwwk....","...kkoooooookk..","..kooooooooook..","..kookyyyykook..","..kookyyyykook..","..kwkoooooookwk.","...kkooooookk...","....koo..ook....","....kww..wwk....","....kkk..kkk...."],pal={o:'#e8742a',c:'#5ac8e0',C:'#e8fbff',w:'#f2f2ee',y:'#ffd54a'};const a=mk(st,pal),b=mk(st,pal,true);SPR.stranger={d:[a],u:[a],l:[b],r:[a]}}
 const BLOB=["................","................","................","................","................","................","......kkkk......","....kkppppkk....","...kppppppppk...","..kppwkppwkppk..","..kppkkppkkppk..",".kpppppppppppPk.",".kPppppppppppPk.","..kPPPPPPPPPPk..","...kkkkkkkkkk...","................"];
 const PUTTO=["................","......kkkk......",".....kyyyyk.....",".....kskskk.....",".....kssssk.....","..kk..kssk..kk..",".kwwk.kssk.kwwk.",".kwwwksssskwwwk.","..kwwksssskwwk..","...kk.kssk.kk...","......kssk......",".....ks..sk.....",".....kk..kk.....","................","................","................"];
 const KNIGHT=[".......rr.......","......kmmk......",".....kmmmmk.....",".....kMkkMk.....",".....kmmmmk.....","...kkkmmmmkkk...","..kmmmMmmMmmmk..","..kmkmmmmmmkmk..","..kmkmmMMmmkmk..","..kmkmmmmmmkmk..","...kkMMMMMMkk...","....kmmkkmmk....","....kmmkkmmk....","....kMMkkMMk....","...kkkk..kkkk...","................"];
@@ -229,7 +230,7 @@ garden:{name:'Sculpture Garden',over:true,theme:'garden',music:'garden',rooms:{
  '3,0':{name:'7th Street Entrance',t:["ffffffffffffffff","fgrrrrggggmmmmmm","fgrrrrg==gmuuuum","fgrrrrg==gmmmmmm","=rrrrr====mmmmmm","=rrrrr====Emmmmm","=rrrrr====mmmmmm","fgrrrrg==gmmmmmm","fgrrrrg==gmuuuum","fgrrrrg==gmmmmmm","ffffff====mmmmmm"],warps:[{x:10,y:5,to:['wb0','0,1',2,5]}]},
  '0,1':{name:'Pavilion Café',t:["ffffff====ffffff","fgggkkkg==gggtgf","fgggkkkg==ggqggf","fgggg_gg==gggggf","fgg=============","fgg=gggggggg====","fgg=ggbgggbg====","fgg=gggqgggggggf","ftg===gggggggtgf","fttgggggggggttff","ffffffffffffffff"],npcs:[{x:6,y:4,k:'super'}]},
  '1,1':{name:'Sculpture Garden · South',t:["ffffff====ffffff","fggggg=gg=gggggf","fgqggg=gg=gggqgf","fgggg======ggggf","======gggg======","=====gbggbg=====","======gggg======","fgggg======ggggf","fgqggggggggggqgf","fttggggggggggttf","ffffffffffffffff"]},
- '2,1':{name:'Sculpture Garden · Southeast',t:["ffffff====ffffff","fgggg======ggggf","fgqgg=gggg=ggggf","fgggg=gqqg=ggggf","======gqqg======","======gggg======","======gggg======","fgbgg======ggbgf","fggggggggggggqgf","fttggggggggggttf","ffffffffffffffff"]},
+ '2,1':{name:'Sculpture Garden · Southeast',npcs:[{x:13,y:3,k:'stranger'}],t:["ffffff====ffffff","fgggg======ggggf","fgqgg=gggg=ggggf","fgggg=gqqg=ggggf","======gqqg======","======gggg======","======gggg======","fgbgg======ggbgf","fggggggggggggqgf","fttggggggggggttf","ffffffffffffffff"]},
  '3,1':{name:'Mall Entrance',t:["ffffff====mmmmmm","fgrrrrg==gmmmmmm","fgrrrrg==gmuuuum","fgrrrrg==gmmmmmm","=rrrrr====mmmmmm","=rrrrr====mmmmmm","=rrrrr====Emmmmm","fgrrrrg==g__mmmm","fgrrrrg=====gggf","fgrrrrgggggggtgf","ffffffffffffffff"],warps:[{x:10,y:6,to:['wb1','3,1',7,8],cond:'mall'}]},
 }},
 wb0:{name:'West Building · Ground Floor',theme:'wb',music:'dungeon',rooms:{
@@ -501,6 +502,7 @@ function wrap(s,n){const w=s.split(' '),o=[];let l='';for(const x of w){if((l+' 
 function npcText(k){const it=S.it;
  if(k==='super'){if(!F('boss:wb0'))return['SUPERVISOR: Officer! It’s past closing and the creatures are climbing out of their paintings!','Start with the West Building. The 7th Street Entrance is just east of the garden, past the fountain.','Doors with keyholes need Small Keys. The big ornate doors need a Master Key. Press START anytime to check your floor plan.'];
   if(!F('boss:wb1'))return['SUPERVISOR: Nice work with those cats! The Mall Entrance is open now. It’s a shortcut to the Main Floor.'];return['SUPERVISOR: The East Building’s through the Concourse. Use the 4th Street Entrance on the Ground Floor.']}
+ if(k==='stranger')return['STRANGER: I don\u2019t think I belong in this game.'];
  if(k==='officer')return['OFFICER: The radio’s going crazy. Something with whiskers is loose in the Lobby, past the Garden Café.','Use your baton with A. Some creatures take more than one hit!'];
  if(k==='cons')return F('boss:wb1')?['CONSERVATOR: The lions are back in their den, sleepy as ever. Bless you.']:['CONSERVATOR: The lions escaped from Gallery 45, through the Dutch and Flemish galleries to the southwest.','In the painting they’re squinting at the morning light. Bright light might stop them in their tracks.'];
  if(k==='docentEsc')return it.rope?['DOCENT: That Velvet Rope can reach the brass post across the gap. Line up with it and press B!']:['DOCENT: The escalator down to the Concourse has collapsed!','If only you had something to hook onto those brass stanchion posts...'];
@@ -740,7 +742,7 @@ function drawAnim(){for(let y=0;y<11;y++)for(let x=0;x<16;x++){const c=room.tile
  if(room.D.lights){for(let i=0;i<40;i++){const x=(i*37)%W,y=i%2?8:H-10,on=((frame>>2)+i*7)%20<10;ctx.fillStyle=on?['#7fd7ff','#ffffff','#a08cff','#ffd27f'][i%4]:'#223';ctx.fillRect(x,y+((i*13)%5),2,2)}}
  for(const c of room.crates){ctx.fillStyle='#1b1b2f';ctx.fillRect(c.x,c.y,16,16);ctx.fillStyle=c.lock?'#a8823c':'#9a6a3a';ctx.fillRect(c.x+1,c.y+1,14,14);ctx.fillStyle='#7a4e26';ctx.fillRect(c.x+1,c.y+7,14,2);ctx.fillRect(c.x+7,c.y+1,2,14);ctx.fillStyle='#c09060';ctx.fillRect(c.x+1,c.y+1,14,1)}}
 function drawWorld(){const list=[];
- for(const n of room.npcs)list.push({y:n.y,f:()=>{const s=SPR[n.k==='super'?'super':n.k==='officer'?'officer':n.k==='cons'?'cons':'docent'];ctx.drawImage(s[n.dir||'d'][0],n.x,n.y-((frame>>5)%2))}});
+ for(const n of room.npcs)list.push({y:n.y,f:()=>{const s=SPR[n.k==='super'?'super':n.k==='officer'?'officer':n.k==='cons'?'cons':n.k==='stranger'?'stranger':'docent'];const dd=n.k==='stranger'&&!n.dir?((frame>>6)%2?'l':'r'):(n.dir||'d');ctx.drawImage(s[dd][0],n.x,n.y-((frame>>5)%2))}});
  for(const e of room.ents)list.push({y:e.y+e.h,f:()=>drawEnemy(e)});
  list.push({y:P.y+16,f:()=>drawPlayer()});
  for(const p of room.pick)list.push({y:p.y,f:()=>{if(p.t&&p.t<90&&frame%8<4)return;if(p.big)ctx.drawImage(IC.heart,p.x,p.y+Math.sin(frame/10)*2);else ctx.drawImage(HF,p.x,p.y+1)}});
