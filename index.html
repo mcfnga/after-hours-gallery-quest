@@ -782,7 +782,8 @@ function drawEnemy(e){if(e.inv&&(frame>>1)%2&&!EN[e.t].boss)return;const x=Math.
  case 'dragon':{const air=e.st!=='ground';ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x+16,y+30,12,4,0,0,6.3);ctx.fill();ctx.drawImage((frame>>3)%2&&air?SP.drag1:SP.drag0,x,y-(air?12+Math.sin(frame/10)*3:0));break}}
  ctx.globalCompositeOperation='source-over';
  if(e.stun&&e.t!=='bust'){for(let i=0;i<3;i++){const a=frame/8+i*2.1;ctx.fillStyle='#ffe680';ctx.fillRect(x+e.w/2+Math.cos(a)*7-1,y-3+Math.sin(a)*2,2,2)}}}
-function drawDark(){darkG.globalCompositeOperation='source-over';darkG.clearRect(0,0,W,H);darkG.fillStyle='rgba(2,2,10,.95)';darkG.fillRect(0,0,W,H);darkG.globalCompositeOperation='destination-out';
+function drawDark(){darkG.globalCompositeOperation='source-over';darkG.clearRect(0,0,W,H);darkG.fillStyle='rgba(2,2,10,.9)';darkG.fillRect(0,0,W,H);darkG.globalCompositeOperation='destination-out';
+ for(let ty=0;ty<11;ty++)for(let tx=0;tx<16;tx++){const c=room.tiles[ty][tx];if('DHLMX'.includes(c)&&(tx===0||ty===0||tx===15||ty===10||c==='X')){const x=tx*16+8,y=ty*16+8,g2=darkG.createRadialGradient(x,y,2,x,y,22);g2.addColorStop(0,'rgba(0,0,0,.9)');g2.addColorStop(1,'rgba(0,0,0,0)');darkG.fillStyle=g2;darkG.fillRect(x-22,y-22,44,44)}}
  const r=S.it.flashlight?46:20,cx=P.x+8,cy=P.y+10;const gr=darkG.createRadialGradient(cx,cy,r*.4,cx,cy,r);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');darkG.fillStyle=gr;darkG.fillRect(0,0,W,H);
  if(P.beam){const[dx,dy]=DIRS[P.dir],L=90,s=40;darkG.fillStyle='rgba(0,0,0,.95)';darkG.beginPath();darkG.moveTo(cx+dx*4,cy+dy*4);darkG.lineTo(cx+dx*L-dy*s,cy+dy*L-dx*s);darkG.lineTo(cx+dx*L+dy*s,cy+dy*L+dx*s);darkG.closePath();darkG.fill()}
  for(const e of room.ents)if(e.t==='shade'){darkG.fillStyle='rgba(0,0,0,.5)';darkG.fillRect(e.x+5,e.y+5,2,2);darkG.fillRect(e.x+10,e.y+5,2,2)}
