@@ -10,7 +10,7 @@ A SNES-style top-down adventure set in the National Gallery of Art after closing
 |---|---|---|---|
 | Move | Arrows / WASD | D-pad | Left stick / D-pad |
 | A: baton, talk, open | Z / Space | A | A / Cross |
-| B: use item | X | B | B / X |
+| B: use item | X or B | B | B / X |
 | Swap item | C | SWAP | Y / shoulders |
 | Pause & floor plan | Enter | START | Start |
 | Mute | M | — | — |
