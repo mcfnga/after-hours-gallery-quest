@@ -611,7 +611,7 @@ function ropeTarget(){const[dx,dy]=DIRS[P.dir],cx=P.x+8,cy=P.y+11;let best=null;
  for(let ty=0;ty<11;ty++)for(let tx=0;tx<16;tx++){if(room.tiles[ty][tx]!=='O')continue;const px=tx*16+8,py=ty*16+8,al=(px-cx)*dx+(py-cy)*dy,pe=Math.abs((px-cx)*dy-(py-cy)*dx);
   if(al<10||al>124||pe>15)continue;let ok=true;const n=Math.ceil(al/4);for(let i=1;i<n;i++){const qx=cx+(px-cx)*i/n,qy=cy+(py-cy)*i/n,qtx=Math.floor(qx/16),qty=Math.floor(qy/16);if(qtx===tx&&qty===ty)break;const c=tile(qtx,qty);if(SOLID.has(c)&&!'Ww'.includes(c)){ok=false;break}}
   if(ok&&(!best||al<best.al))best={tx,ty,px,py,al}}return best}
-function useItem(){if(!S.sel)return;if(S.sel==='flashlight'){P.beam=26;sfx('beam')}
+function useItem(){if(!S.sel){toast={t:110,s:'No item for B yet. Check chests!'};sfx('shut');return}if(S.sel==='flashlight'){P.beam=26;sfx('beam')}
  if(S.sel==='rope'&&!P.rope){const[dx,dy]=DIRS[P.dir];P.rope={x:P.x+8,y:P.y+11,dx,dy,d:0,st:'out',tgt:ropeTarget()};sfx('rope')}}
 function batonHit(){const b={d:[P.x+3,P.y+12,10,14],u:[P.x+3,P.y-9,10,14],l:[P.x-10,P.y+4,14,10],r:[P.x+12,P.y+4,14,10]}[P.dir];
  for(const e of room.ents)if(!e.inv&&!e.dying&&ov(b,boxOf(e)))damage(e,1);
