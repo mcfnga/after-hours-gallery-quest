@@ -607,8 +607,12 @@ function interact(){const[fx,fy]=facingPoint(12),tx=Math.floor(fx/16),ty=Math.fl
  const ak=artFacing();if(ak){artView=ak;mode='art';if(!S.f['art:'+ak]){S.f['art:'+ak]=1;save()}sfx('menu');return true}
  for(const n of room.npcs){if(ov([fx-4,fy-4,8,8],[n.x,n.y,16,16])){const turn={u:'d',d:'u',l:'r',r:'l'};n.dir=turn[P.dir];say(npcText(n.k));return true}}
  return false}
+function ropeTarget(){const[dx,dy]=DIRS[P.dir],cx=P.x+8,cy=P.y+11;let best=null;
+ for(let ty=0;ty<11;ty++)for(let tx=0;tx<16;tx++){if(room.tiles[ty][tx]!=='O')continue;const px=tx*16+8,py=ty*16+8,al=(px-cx)*dx+(py-cy)*dy,pe=Math.abs((px-cx)*dy-(py-cy)*dx);
+  if(al<10||al>124||pe>15)continue;let ok=true;const n=Math.ceil(al/4);for(let i=1;i<n;i++){const qx=cx+(px-cx)*i/n,qy=cy+(py-cy)*i/n,qtx=Math.floor(qx/16),qty=Math.floor(qy/16);if(qtx===tx&&qty===ty)break;const c=tile(qtx,qty);if(SOLID.has(c)&&!'Ww'.includes(c)){ok=false;break}}
+  if(ok&&(!best||al<best.al))best={tx,ty,px,py,al}}return best}
 function useItem(){if(!S.sel)return;if(S.sel==='flashlight'){P.beam=26;sfx('beam')}
- if(S.sel==='rope'&&!P.rope){const[dx,dy]=DIRS[P.dir];P.rope={x:P.x+8,y:P.y+11,dx,dy,d:0,st:'out'};sfx('rope')}}
+ if(S.sel==='rope'&&!P.rope){const[dx,dy]=DIRS[P.dir];P.rope={x:P.x+8,y:P.y+11,dx,dy,d:0,st:'out',tgt:ropeTarget()};sfx('rope')}}
 function batonHit(){const b={d:[P.x+3,P.y+12,10,14],u:[P.x+3,P.y-9,10,14],l:[P.x-10,P.y+4,14,10],r:[P.x+12,P.y+4,14,10]}[P.dir];
  for(const e of room.ents)if(!e.inv&&!e.dying&&ov(b,boxOf(e)))damage(e,1);
  // bushes
@@ -628,7 +632,7 @@ function beamHit(){const cx=P.x+8,cy=P.y+10,[dx,dy]=DIRS[P.dir];
  for(const e of room.ents){const b=boxOf(e),ex=b[0]+b[2]/2-cx,ey=b[1]+b[3]/2-cy,along=ex*dx+ey*dy,side=Math.abs(ex*dy-ey*dx);
   if(along>0&&along<78&&side<10+along*.5){if(e.t==='dragon')continue;const was=e.stun;e.stun=e.t==='shade'||e.t==='lion'?150:70;if(e.t==='lion'){e.st='pace';e.vx=e.vy=0}if(!was)sfx('clink')}}}
 function updRope(){const r=P.rope;
- if(r.st==='out'){for(let i=0;i<5;i++){r.d++;const tx=r.x+r.dx*r.d,ty=r.y+r.dy*r.d;
+ if(r.st==='out'){if(r.tgt){r.d=Math.min(r.d+5,r.tgt.al);if(r.d>=r.tgt.al){r.st='pull';r.ptx=r.tgt.tx;r.pty=r.tgt.ty;P.pull=true;sfx('clink')}return}for(let i=0;i<5;i++){r.d++;const tx=r.x+r.dx*r.d,ty=r.y+r.dy*r.d;
    // check posts / solids with two probes
    for(const s of[-3,0,3]){const qx=tx+(r.dy?s:0),qy=ty+(r.dx?s:0),c=tile(Math.floor(qx/16),Math.floor(qy/16));
     if(c==='O'){r.st='pull';r.ptx=Math.floor(qx/16);r.pty=Math.floor(qy/16);P.pull=true;sfx('clink');return}
@@ -636,7 +640,7 @@ function updRope(){const r=P.rope;
    for(const e of room.ents){if(ov([tx-3,ty-3,6,6],boxOf(e))){r.st='back';if(e.t==='dragon'){if(e.st!=='ground'){e.st='ground';e.tm=170;sfx('roar');for(let k=0;k<14;k++)room.parts.push({x:e.x+16,y:e.y+24,vx:rnd(-2,2),vy:rnd(-1,0),l:30,c:'#aaa'})}}else{e.stun=Math.max(e.stun,60);if(e.t==='lion'){e.st='pace';e.vx=e.vy=0}}return}}
    if(r.d>=112){r.st='back';return}}}
  else if(r.st==='back'){r.d-=7;if(r.d<=0)P.rope=null}
- else if(r.st==='pull'){const gx=r.dx?(r.ptx-r.dx)*16:P.x,gy=r.dy?(r.pty-r.dy)*16-4:P.y,ddx=gx-P.x,ddy=gy-P.y,dist=Math.hypot(ddx,ddy);
+ else if(r.st==='pull'){const gx=r.dx?(r.ptx-r.dx)*16:r.ptx*16,gy=r.dy?(r.pty-r.dy)*16-4:r.pty*16-3,ddx=gx-P.x,ddy=gy-P.y,dist=Math.hypot(ddx,ddy);
   if(dist<=4){P.x=gx;P.y=gy;P.rope=null;P.pull=false;const u=tile(Math.floor((P.x+8)/16),Math.floor((P.y+12)/16));if(u==='P'){P.fall=1;sfx('fall')}}
   else{P.x+=ddx/dist*4;P.y+=ddy/dist*4}}}
 function checkWarps(){const tx=Math.floor((P.x+8)/16),ty=Math.floor((P.y+11)/16);let on=null;
@@ -749,6 +753,7 @@ function drawWorld(){const list=[];
  list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  for(const p of room.proj){if(p.k==='fire')ctx.drawImage(SP.fire,p.x-4,p.y-4);else if(p.k==='yarn')ctx.drawImage(SP.yarn,p.x-4,p.y-4);else{ctx.fillStyle='#1b1b2f';ctx.fillRect(p.x-3,p.y-3,6,6);ctx.fillStyle=p.c;ctx.fillRect(p.x-2,p.y-2,4,4)}}
  for(const p of room.parts){ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,2,2)}
+ if(mode==='play'&&S.sel==='rope'&&!P.rope&&!P.fall){const t=ropeTarget();if(t&&(frame>>3)%3){const x=t.tx*16,y=t.ty*16;ctx.fillStyle='#ffd54a';[[x-2,y-2,5,2],[x-2,y-2,2,5],[x+13,y-2,5,2],[x+16,y-2,2,5],[x-2,y+16,5,2],[x-2,y+13,2,5],[x+13,y+16,5,2],[x+16,y+13,2,5]].forEach(a=>ctx.fillRect(...a))}}
  if(P.beam&&!room.D.dark){ctx.fillStyle='rgba(255,240,150,.28)';beamPath();ctx.fill()}}
 function beamPath(){const cx=P.x+8,cy=P.y+10,[dx,dy]=DIRS[P.dir],L=80,s=36;ctx.beginPath();ctx.moveTo(cx+dx*6,cy+dy*6);ctx.lineTo(cx+dx*L-dy*s,cy+dy*L-dx*s);ctx.lineTo(cx+dx*L+dy*s,cy+dy*L+dx*s);ctx.closePath()}
 function drawGuard(x,y,walking){const fr=walking?((frame>>3)%2):0;ctx.drawImage(SPR.guard[P.dir][fr],Math.round(x),Math.round(y))}
@@ -762,7 +767,7 @@ function drawPlayer(){if(P.fall){const s=Math.max(0,1-P.fall/40);ctx.save();ctx.
   if(P.dir==='l'){ctx.fillRect(x+3-ext,y+9,ext,3);ctx.fillStyle='#4a4a5a';ctx.fillRect(x+4-ext,y+10,ext-1,1)}
   if(P.dir==='r'){ctx.fillRect(x+13,y+9,ext,3);ctx.fillStyle='#4a4a5a';ctx.fillRect(x+13,y+10,ext-1,1)}
   if(k>3&&k<12){ctx.fillStyle='rgba(255,255,255,.55)';const sw={d:[x+2,y+22,12,2],u:[x+2,y-6,12,2],l:[x-8,y+3,2,12],r:[x+22,y+3,2,12]}[P.dir];ctx.fillRect(...sw)}}
- if(P.rope){const r=P.rope,tx=r.st==='pull'?r.ptx*16+8:P.x+8+r.dx*r.d,ty=r.st==='pull'?r.pty*16+8:P.y+11+r.dy*r.d;ctx.strokeStyle='#b0182b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(P.x+8,P.y+11);ctx.lineTo(tx,ty);ctx.stroke();ctx.fillStyle='#1b1b2f';ctx.fillRect(tx-3,ty-3,6,6);ctx.fillStyle='#e3c066';ctx.fillRect(tx-2,ty-2,4,4)}}
+ if(P.rope){const r=P.rope,f=r.tgt&&r.st==='out'?r.d/r.tgt.al:0,tx=r.st==='pull'?r.ptx*16+8:r.tgt?P.x+8+(r.tgt.px-P.x-8)*f:P.x+8+r.dx*r.d,ty=r.st==='pull'?r.pty*16+8:r.tgt?P.y+11+(r.tgt.py-P.y-11)*f:P.y+11+r.dy*r.d;ctx.strokeStyle='#b0182b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(P.x+8,P.y+11);ctx.lineTo(tx,ty);ctx.stroke();ctx.fillStyle='#1b1b2f';ctx.fillRect(tx-3,ty-3,6,6);ctx.fillStyle='#e3c066';ctx.fillRect(tx-2,ty-2,4,4)}}
 function drawEnemy(e){if(e.inv&&(frame>>1)%2&&!EN[e.t].boss)return;const x=Math.round(e.x),y=Math.round(e.y);
  if(e.inv&&EN[e.t].boss&&(frame>>1)%2){ctx.globalCompositeOperation='lighter'}
  switch(e.t){
