@@ -190,6 +190,30 @@ r("rc(ctx,52,4,154,14,15)","rc(ctx,48,4,164,14,15)");r("txt(bossE.nm,56,7,32)","
 r("rc(ctx,8,16,st.max*8+2,10,16);rc(ctx,9,17,st.max*8,8,15);for(let i=0;i<st.hp;i++)rc(ctx,10+i*8,18,6,6,22);","const pw=Math.min(8,120/st.max|0);rc(ctx,8,16,st.max*pw+2,10,16);rc(ctx,9,17,st.max*pw,8,15);for(let i=0;i<st.hp;i++)rc(ctx,10+i*pw,18,pw-2,6,22);")
 r("function draw(){ctx.imageSmoothingEnabled=false;","function draw(){ctx.imageSmoothingEnabled=false;if(mode==='top')return TOP.draw(ctx);")
 r("function tick(){update();","function tick(){if(mode==='top'){frame++;TOP.update();for(const k in tap)tap[k]=0;return}update();")
+# ---- touch controls drawn as solid pictures, so dark-mode browser add-ons cannot fade them away ----
+r('<meta name="viewport"','<meta name="darkreader-lock">\n<meta name="color-scheme" content="dark">\n<meta name="viewport"')
+r("border-radius:50%;background:#ffffff10;border:2px solid #ffffff22;touch-action:none}","touch-action:none}\n@media (max-width:349px) and (orientation:portrait){#dpad{width:130px;height:130px}}\n.pad canvas{position:absolute;inset:0;width:100%;height:100%;background:none;image-rendering:auto;pointer-events:none}")
+h[0]=re.sub(r"#dpad i\{.*?\n#dpad i:nth.*?\n#dpad i:nth.*?\n#knob\{.*?\n","",h[0],count=1)
+h[0]=re.sub(r"#bX\{position:absolute;.*?\}","#bX,#bS{position:absolute;bottom:0;width:76px;height:42px;touch-action:none}#bX{left:0;visibility:hidden}",h[0],count=1)
+h[0]=re.sub(r"#bS\{position:absolute;right.*?\}","#bS{right:4px}",h[0],count=1)
+r('<div id="dpad"><i></i><i></i><div id="knob"></div></div>','<div id="dpad" role="img" aria-label="Directional pad"></div>')
+r('<div class="b" id="bB">B<small>baton</small></div><div class="b" id="bA">A<small>jump</small></div><div id="bS">Start</div><div id="bX">Swap</div>','<div class="b" id="bB" role="button" aria-label="B"></div><div class="b" id="bA" role="button" aria-label="A"></div><div id="bS" role="button" aria-label="Start"></div><div id="bX" role="button" aria-label="Swap item"></div>')
+h[0]=re.sub(r"(\.b\{position:absolute;width:76px;height:76px;).*?\}\n\.b small\{.*?\}",r"\1touch-action:none}",h[0],count=1)
+r("const dp=$('dpad'),knob=$('knob');let dpId=null;","""const dp=$('dpad');let dpId=null;
+// The pad and buttons are pictures on small canvases. draw(g) works in the element's own CSS pixels, at 3x for sharp screens.
+const face=(id,w,h)=>{const c=document.createElement('canvas');c.width=w*3;c.height=h*3;const g=c.getContext('2d');g.scale(3,3);g.textAlign='center';g.textBaseline='middle';$(id).append(c);return g};
+const gPad=face('dpad',156,156),gBtn={bA:face('bA',76,76),bB:face('bB',76,76),bS:face('bS',76,42),bX:face('bX',76,42)},LBL={bA:['A','jump'],bB:['B','baton'],bS:['Start'],bX:['Swap']};
+const path=(g,p,c)=>{g.fillStyle=c;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()};
+function drawPad(){const g=gPad,cross=(o,c)=>path(g,[[54-o,14-o],[102+o,14-o],[102+o,54-o],[142+o,54-o],[142+o,102+o],[102+o,102+o],[102+o,142+o],[54-o,142+o],[54-o,102+o],[14-o,102+o],[14-o,54-o],[54-o,54-o]],c);
+ g.clearRect(0,0,156,156);g.fillStyle='#8d96c4';g.beginPath();g.arc(78,78,77,0,7);g.fill();g.fillStyle='#2c3462';g.beginPath();g.arc(78,78,74,0,7);g.fill();cross(3,'#0d1024');cross(0,'#d5d9ec');
+ g.save();g.translate(78,78);for(const d of['up','right','down','left']){const on=touH[d];if(on){g.fillStyle='#e3b04a';g.fillRect(-24,-64,48,40)}path(g,[[0,-56],[15,-36],[-15,-36]],on?'#0d1024':'#3a4478');g.rotate(Math.PI/2)}g.restore();g.fillStyle='#a9b0d0';g.beginPath();g.arc(78,78,11,0,7);g.fill()}
+function drawBtn(id){const g=gBtn[id],on=$(id).classList.contains('down'),[a,b]=LBL[id];if(b){g.clearRect(0,0,76,76);for(const[r,c]of[[37.5,'#f0c0b8'],[35,on?'#e8606a':'#b8323a']]){g.fillStyle=c;g.beginPath();g.arc(38,38,r,0,7);g.fill()}g.fillStyle='#fff';g.font='700 23px ui-monospace,monospace';g.fillText(a,38,30);g.font='600 12px system-ui,sans-serif';g.fillText(b,38,51)}
+ else{g.clearRect(0,0,76,42);const pill=(o,c)=>{g.fillStyle=c;g.beginPath();g.arc(21,21,20-o,Math.PI/2,Math.PI*1.5);g.arc(55,21,20-o,-Math.PI/2,Math.PI/2);g.fill()};pill(0,'#8d96c4');pill(2,on?'#6a75b0':'#2c3462');g.fillStyle='#fff';g.font='600 14px system-ui,sans-serif';g.fillText(a,38,21.5)}}""")
+r("const m=Math.min(d,40)/(d||1);knob.style.transform=`translate(${x*m}px,${y*m}px)`}","drawPad()}")
+r("touH.up=touH.down=touH.left=touH.right=0;knob.style.transform=''})","touH.up=touH.down=touH.left=touH.right=0;drawPad()})")
+r("el.classList.add('down');e.preventDefault()","el.classList.add('down');drawBtn(id);e.preventDefault()")
+r("touH[k]=0;el.classList.remove('down')})}","touH[k]=0;el.classList.remove('down');drawBtn(id)});drawBtn(id)}drawPad();")
+h[0]=re.sub(r"\$\('bA'\)\.innerHTML=.*?;\$\('bB'\)\.innerHTML=.*?;","LBL.bA[1]=top?'item':'jump';drawBtn('bA');",h[0],count=1)
 r("function boot(d){if(d&&d.st){st=d.st;load(d.si,st.ck);mode='pause'}","function boot(){")
 h[0]=re.sub(r"if\(hot&&hot\.snapshot\).*?:\{\}\);","",h[0],count=1)
 i=h[0].index("<script>\nlet TOP=null;const GAME={};\n")+len("<script>\nlet TOP=null;const GAME={};\n")
