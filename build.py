@@ -102,6 +102,8 @@ r("function placeAfter(){","function clearSpot(){const f=(x,y)=>x>=0&&y>=-4&&x<=
 r("P.warpLock=true;\n const vk=","P.warpLock=true;clearSpot();\n const vk=")
 r("oldPx:old.px,oldPy:old.py,px1:nx,py1:ny}","oldPx:old.px,oldPy:old.py,px1:P.x,py1:P.y}")
 r("e:[['putto',7,7]],chest:{x:2,y:7,item:'key',hidden:'switch'}","e:[['putto',7,4]],chest:{x:2,y:7,item:'key',hidden:'switch'}")
+# ---- sound: play through the page's one audio context ----
+r("function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new(window.AudioContext||window.webkitAudioContext)();master","function initAudio(c){if(!c||c===AC)return;try{AC=c;master")
 # ---- only real works hang in the West Building ----
 r("y=side?(H-h)/2:10;ctx.fillStyle='#0b0f22f6'","y=side?(H-h)/2:A.wide?8:10;ctx.fillStyle='#0b0f22f6'")
 r("const tx=side?x+w+16:10,cw=side?Math.floor((W-tx-6)/8):30;","const tx=side?x+w+16:A.wide?4:10,cw=side?Math.floor((W-tx-6)/8):A.wide?31:30;")
@@ -232,6 +234,33 @@ r("touH.up=touH.down=touH.left=touH.right=0;knob.style.transform=''})","touH.up=
 r("el.classList.add('down');e.preventDefault()","el.classList.add('down');drawBtn(id);e.preventDefault()")
 r("touH[k]=0;el.classList.remove('down')})}","touH[k]=0;el.classList.remove('down');drawBtn(id)});drawBtn(id)}drawPad();")
 h[0]=re.sub(r"\$\('bA'\)\.innerHTML=.*?;\$\('bB'\)\.innerHTML=.*?;","LBL.bA[1]=top?'item':'jump';drawBtn('bA');",h[0],count=1)
+# ---- sound on iPhones: one audio context, started by a finished tap, that plays with the ring switch on silent ----
+h[0]=re.sub(r"function audio\(\)\{if\(TOP\).*?mast\.connect\(AC\.destination\);",lambda m:"""let stuck=0,hum=null;
+// iOS treats web audio like a ringtone, silenced by the ring switch, unless the page asks for media playback (Safari 17 and later).
+// Older versions need a silent looping media element instead. While muted, neither is used, so the player's own music keeps going.
+function route(){const on=!muted&&!document.hidden,q=navigator.audioSession;if(q){try{q.type=on?'playback':'auto'}catch(e){}return}
+ if(!/iP(hone|ad|od)/.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return;
+ if(!hum){const n=4410,b=new Uint8Array(44+n),v=new DataView(b.buffer),t=(o,x)=>{for(let i=0;i<x.length;i++)b[o+i]=x.charCodeAt(i)};t(0,'RIFF');v.setUint32(4,36+n,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,44100,true);v.setUint16(32,1,true);v.setUint16(34,8,true);t(36,'data');v.setUint32(40,n,true);b.fill(128,44);
+  hum=document.createElement('audio');hum.loop=true;hum.setAttribute('playsinline','');hum.setAttribute('x-webkit-airplay','deny');let z='';for(const c of b)z+=String.fromCharCode(c);hum.src='data:audio/wav;base64,'+btoa(z)}
+ if(on){const p=hum.play();if(p)p.catch(()=>{})}else hum.pause()}
+function audio(){if(document.hidden)return;route();
+ if(AC){if(AC.state==='running'){stuck=0;return}const now=performance.now();if(!stuck)stuck=now;if(now-stuck<1500){const p=AC.resume();if(p)p.catch(()=>{});return}
+  try{AC.close()}catch(e){}AC=null;stuck=0} // still silent after a while: start over with a new context
+ try{AC=new(window.AudioContext||window.webkitAudioContext)();AC.onstatechange=()=>{if(AC&&AC.state==='running')stuck=0;drawSnd()};if(AC.state!=='running'){const p=AC.resume();if(p)p.catch(()=>{})}const s0=AC.createBufferSource();s0.buffer=AC.createBuffer(1,1,22050);s0.connect(AC.destination);s0.start(0);TOP.initAudio(AC);mast=AC.createGain();mast.gain.value=muted?0:.5;mast.connect(AC.destination);""",h[0],count=1,flags=re.S)
+r("muted=m;TOP.setMute(m);if(mast)","muted=m;route();if($('snd'))drawSnd();TOP.setMute(m);if(mast)")
+r("if(AC)AC.suspend()}else if(AC)AC.resume()});","route();if(AC)AC.suspend()}else{route();if(AC){const p=AC.resume();if(p)p.catch(()=>{})}}});\n// Only a finished tap, click or key counts as permission to play sound; a finger going down or sliding does not.\nfor(const t of['touchend','pointerup','click'])addEventListener(t,audio,true);")
+r("dp.addEventListener('pointerdown',e=>{audio();","dp.addEventListener('pointerdown',e=>{")
+r("el.addEventListener('pointerdown',e=>{audio();","el.addEventListener('pointerdown',e=>{")
+r("addEventListener('touchend',audio);cv.addEventListener('pointerdown',e=>{audio();","""const gSnd=face('snd',44,44);
+function drawSnd(){const g=gSnd;g.clearRect(0,0,44,44);for(const[q,c]of[[21,'#8d96c4'],[19,'#2c3462']]){g.fillStyle=c;g.beginPath();g.arc(22,22,q,0,7);g.fill()}path(g,[[11,18],[16,18],[22,12],[22,32],[16,26],[11,26]],'#fff');g.strokeStyle=muted?'#ff8a80':'#fff';g.lineWidth=2.5;g.lineCap='round';g.beginPath();if(muted){g.moveTo(27,18);g.lineTo(34,26);g.moveTo(34,18);g.lineTo(27,26)}else if(AC&&AC.state==='running'){g.arc(22,22,6,-.8,.8);g.moveTo(22+11*Math.cos(.8),22-11*Math.sin(.8));g.arc(22,22,11,-.8,.8)}g.stroke();$('snd').setAttribute('aria-label',muted?'Sound is off':AC&&AC.state==='running'?'Sound is on':'Start sound');$('snd').setAttribute('aria-pressed',!muted)}
+drawSnd();// Pressed before sound has started, the button starts it instead of muting.
+let live=false;$('snd').addEventListener('pointerdown',()=>{live=!!AC&&AC.state==='running'});$('snd').addEventListener('click',()=>{setMute(live&&!muted);if(!muted)setTimeout(()=>{drawSnd();sfx('get')},120)});
+// iPhones send a click only to elements that listen for one, and a click is the surest permission to play sound.
+for(const id of['dpad','bA','bB','bS','bX','g'])$(id).addEventListener('click',()=>{});
+
+cv.addEventListener('pointerdown',e=>{""")
+r("body.touch .pad{display:block}","body.touch .pad{display:block}\n#snd{display:none;position:fixed;top:calc(6px + env(safe-area-inset-top));right:calc(6px + env(safe-area-inset-right));width:44px;height:44px;touch-action:manipulation;z-index:2}\n#snd canvas{width:100%;height:100%;background:none;image-rendering:auto;pointer-events:none}\nbody.touch #snd{display:block}")
+r('<div id="app">','<div id="snd" role="button"></div>\n<div id="app">')
 r("function boot(d){if(d&&d.st){st=d.st;load(d.si,st.ck);mode='pause'}","function boot(){")
 h[0]=re.sub(r"if\(hot&&hot\.snapshot\).*?:\{\}\);","",h[0],count=1)
 i=h[0].index("<script>\nlet TOP=null;const GAME={};\n")+len("<script>\nlet TOP=null;const GAME={};\n")

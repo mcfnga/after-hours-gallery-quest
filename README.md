@@ -16,7 +16,7 @@ Or open `index.html` in a browser. The whole game is in that one file. The top-d
 | Swap item in the top-down view | C |
 | Talk, read or enter in the side view | Up |
 | Start or pause | Enter |
-| Mute | M |
+| Mute | M, or the speaker button on a phone |
 
 Phones and tablets get on-screen buttons, and gamepads work too. Progress is saved in the browser.
 
@@ -47,6 +47,7 @@ npm install playwright
 npx playwright install chromium
 node tests/labels.cjs         # opens every top-down artwork label
 node tests/spawns.cjs         # checks every spot where the guard can appear
+node tests/sound.cjs          # music, effects and the sound button on a simulated phone
 node tests/replay.cjs doc s1  # an automated player finishes the full quest twice
 ```
 
