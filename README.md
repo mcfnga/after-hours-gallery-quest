@@ -46,6 +46,7 @@ The tests need Node and [Playwright](https://playwright.dev) with Chromium.
 npm install playwright
 npx playwright install chromium
 node tests/labels.cjs         # opens every top-down artwork label
+node tests/spawns.cjs         # checks every spot where the guard can appear
 node tests/replay.cjs doc s1  # an automated player finishes the full quest twice
 ```
 

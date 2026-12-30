@@ -369,7 +369,7 @@ wb0:{name:'West Building · Ground Floor',theme:'wb',music:'dungeon',rooms:{
  '0,1':{name:'7th Street Entrance',doors:{w:'o',e:'o'},exits:{w:['garden','3,0',9,5]},npcs:[{x:3,y:2,k:'officer'}],t:["..............",".T..........T.","..............","....,,,,,,....","....,,,,,,....","....,,,,,,....","..............",".T..........T.",".............."]},
  '1,1':{name:'Galleries G36–G38',doors:{w:'o',e:'k',n:'o'},e:[['blob',3,2],['blob',10,6],['blob',6,4]],t:["..............","..T........T..","..............","......TT......","..............","......TT......","..............","..T........T..",".............."]},
  '1,0':{name:'Medieval Galleries G14–G19',doors:{s:'o'},e:[['knight',4,4],['knight',9,4]],chest:{x:1,y:1,item:'key'},t:["..............","..............","..............","..TT......TT..","..............","..TT......TT..","..............","..............",".............."]},
- '2,0':{name:'Decorative Arts G10–G13',doors:{s:'o'},e:[['putto',7,7]],chest:{x:2,y:7,item:'key',hidden:'switch'},t:["..............","..TTT....TTT..","..T........T..","..T.B....S.T..","..............","..T........T..","..TTT....TTT..","..............",".............."]},
+ '2,0':{name:'Decorative Arts G10–G13',doors:{s:'o'},e:[['putto',7,4]],chest:{x:2,y:7,item:'key',hidden:'switch'},t:["..............","..TTT....TTT..","..T........T..","..T.B....S.T..","..............","..T........T..","..TTT....TTT..","..............",".............."]},
  '2,1':{name:'Galleries G39–G41',doors:{w:'k',e:'o',n:'o',s:'o'},e:[['putto',3,3],['putto',10,5],['blob',7,6]],t:["..............","..............","...T......T...","..............","......,,......","..............","...T......T...","..............",".............."]},
  '2,2':{name:'Exhibitions G23–G27',doors:{n:'o'},shutter:true,e:[['knight',3,3],['knight',10,3],['blob',5,6],['blob',8,6]],chest:{x:6,y:4,item:'flashlight',hidden:'clear'},shape:'oct',t:["..............","..............","...T......T...","..............","..............","..............","...T......T...","..............",".............."]},
  '3,1':{name:'American Decorative Arts G42',dark:true,doors:{w:'o',e:'k',n:'o'},e:[['shade',4,4],['shade',9,2],['shade',10,6],['blob',6,6]],t:["..............","..T..T....T..T","..............","..............","..............","..............","..............","..T..T....T..T",".............."]},
@@ -477,6 +477,7 @@ function placeChest(){const D=room.D,c=D.chest;if(!c)return;const o=room.o,k='ch
  const vis=!c.hidden||(c.hidden==='switch'&&F('sw:'+room.mapId+':'+room.key))||(c.hidden==='clear'&&F('clr:'+room.mapId+':'+room.key))||F(k);
  if(vis)room.tiles[c.y+o][c.x+o]=F(k)?'c':'C'}
 function unstick(){const f=(x,y)=>!blocked(x+PBOX[0],y+PBOX[1],PBOX[2],PBOX[3],'player',P);if(f(P.x,P.y))return;for(let d=1;d<40;d++)for(const[a,b]of[[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]])if(f(P.x+a*d,P.y+b*d)){P.x+=a*d;P.y+=b*d;return}}
+function clearSpot(){const f=(x,y)=>x>=0&&y>=-4&&x<=240&&y<=160&&!blocked(x+PBOX[0],y+PBOX[1],PBOX[2],PBOX[3],'player',P)&&tile(Math.floor((x+8)/16),Math.floor((y+12)/16))!=='P';if(!f(P.x,P.y))for(let d=1,go=1;go&&d<80;d++)for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]])if(f(P.x+a*d,P.y+b*d)){P.x+=a*d;P.y+=b*d;go=0;break}room.entry={x:P.x,y:P.y}}
 function placeAfter(){const D=room.D;if(D.after&&F('boss:'+room.mapId))room.tiles[D.after.y+1][D.after.x+1]='X'}
 function enterRoom(mapId,key,px,py){
  const M=MAPS[mapId],D=M.rooms[key];
@@ -491,7 +492,7 @@ function enterRoom(mapId,key,px,py){
  room.shut=false;const dark=room.ents.some(e=>EN[e.t].armor)&&!S.it.flashlight;
  if((D.shutter||D.boss)&&room.ents.length&&!dark)setShut(true);
  if(dark&&(D.shutter||D.boss))setTimeout(()=>{if(room&&room.key===key&&!dialog)say(D.boss?'The lions shrug off everything you\u2019ve got. You\u2019ll need a bright light. Go back and find the Flashlight on the Ground Floor.':'Something is moving in the dark, and your baton passes right through it. Come back with a Flashlight.')},700);
- P.x=px;P.y=py;P.rope=null;P.pull=false;P.beam=0;P.atk=0;P.kbt=0;P.fall=0;P.warpLock=true;
+ P.x=px;P.y=py;P.rope=null;P.pull=false;P.beam=0;P.atk=0;P.kbt=0;P.fall=0;P.warpLock=true;clearSpot();
  const vk='v:'+mapId+':'+key;if(!F(vk))S.f[vk]=1;
  if(mapId==='wb1')S.f.mall=1;if(mapId==='eb')S.f.eb=1;
  if(D.boss&&!F('boss:'+mapId))music('boss');else music(M.music);
@@ -830,7 +831,7 @@ function checkEdge(){const b=pbox();let d=null;if(b[0]<=0)d='w';else if(b[0]+b[2
  bgG2();const old={px:P.x,py:P.y};let nx=P.x,ny=P.y;
  if(d==='w')nx=14*16;if(d==='e')nx=16;if(d==='n')ny=9*16-6;if(d==='s')ny=16-4;
  enterRoom(room.mapId,nk,nx,ny);
- const dv=DV[d];scroll={t:0,n:32,dx:dv[0],dy:dv[1],oldPx:old.px,oldPy:old.py,px1:nx,py1:ny}}
+ const dv=DV[d];scroll={t:0,n:32,dx:dv[0],dy:dv[1],oldPx:old.px,oldPy:old.py,px1:P.x,py1:P.y}}
 function bgG2(){bg2G.clearRect(0,0,W,H);bg2G.drawImage(bgC,0,0)}
 function updCrates(){for(const c of room.crates){if(c.mt){c.mt--;c.x+=c.mx;c.y+=c.my;if(!c.mt){const tx=Math.round(c.x/16),ty=Math.round(c.y/16);c.x=tx*16;c.y=ty*16;
   if(tile(tx,ty)==='S'&&!F('sw:'+room.mapId+':'+room.key)){c.lock=true;S.f['sw:'+room.mapId+':'+room.key]=1;sfx('secret');placeChest();unstick();renderBg();save()}
@@ -1103,9 +1104,9 @@ const SC=[
 {lv:0,n:1,name:'4TH STREET ENTRANCE',music:'hall',theme:'hall',w:58,start:[2,8],exit:[55,'Stairs down to the walkway'],
  map:grid(58,(r,pit)=>{r(21,9,3,1,'#');r(22,8,2,1,'#');pit(29,30);r(37,8,4,1,'-');pit(38,39)}),
  e:[['docent',5],['art',10.25,0,'hat'],['art',18,0,'watson'],['art',33,0,'napoleon'],['art',49.5,0,'oranges'],['blob',15],['blob',27],['leaf',23,7],['putto',37,5],['leaf',39,7],['knight',43],['bust',47],['blob',51],['art',23.25,0,'breezing'],['art',28,0,'copley'],['art',38.5,0,'roses'],['art',43.5,0,'boulevard'],['art',56.5,0,'niagara'],['art',3,0,'watering']]},
-{lv:0,n:2,name:'THE WALKWAY',music:'link',theme:'link',w:134,start:[2,8],exit:[131,'Up to the Concourse'],checks:[43,73,115],
+{lv:0,n:2,name:'THE WALKWAY',music:'link',theme:'link',w:134,start:[2,8],exit:[131,'Up to the Concourse'],checks:[43,73,114],
  map:grid(134,(r,pit)=>{r(9,10,16,1,'>');pit(25,26);r(27,10,10,1,'>');pit(45,52);r(46,9,2,1,'-');r(50,9,2,1,'-');r(57,10,9,1,'<');r(56,8,2,1,'-');r(59,6,4,1,'-');pit(76,81);
-  r(90,7,2,1,'-');r(95,5,4,1,'-');r(100,8,1,2,'B');r(100,6,1,2,'B');pit(103,104);r(105,10,8,1,'<');r(113,10,6,1,'>');pit(119,120);r(124,1,1,9,'L')}),
+  r(90,7,2,1,'-');r(95,5,4,1,'-');r(100,8,1,2,'B');r(100,6,1,2,'B');pit(103,104);r(105,10,8,1,'<');r(113,10,6,1,'>');r(114,10,3,1,'#');pit(119,120);r(124,1,1,9,'L')}),
  rings:[[79,4],[93,3]],
  e:[['sign',4,0,'MULTIVERSE BY LEO VILLAREAL, 2008. ABOUT 41,000 LED LIGHTS RUN THE LENGTH OF THIS 200-FOOT WALKWAY.','SOURCE: NATIONAL GALLERY PRESS RELEASE, SEPTEMBER 5, 2008.'],['blob',18],['leaf',22,7],['putto',30,5],['spark',35],['knight',41],['leaf',51,7],['blob',61],['blob',64],['heart',62,5],['leaf',60,5],['bust',69],
   ['sign',71,0,'A BRASS RING HANGS OVER THE GAP. STAND NEAR THE EDGE, HOLD UP AND PRESS B TO THROW THE VELVET ROPE.'],['knight',86],['stranger',98,4],['key',96,4],['spark',109],['spark',116],['knight',122],['leaf',127,9],['heart',128,9]]},
@@ -1120,12 +1121,12 @@ const SC=[
  rings:[[32,5]],
  e:[['sign',6,21,'THE ROTUNDA COLUMNS WERE QUARRIED IN TUSCANY. THE FLOOR IS GREEN VERMONT AND GRAY TENNESSEE MARBLE.','SOURCE: BRIEF GUIDE, NATIONAL GALLERY OF ART, 1976.'],['blob',11,21],['knight',18,21],['bust',25,21],['leaf',32,17],['eagle',39,16],['knight',47,21],
   ['sign',54,21,'THIS LIFT GOES UP TO THE BALCONY. STAND ON IT, THEN HOLD UP OR DOWN.'],['knight',47,10],['heart',37,10],['putto',22,6],['leaf',21,10],['bust',19,10],['knight',10,10],['key',3,10]]},
-{lv:1,n:3,boss:['swan','SWAN'],name:'THE GARDEN COURT',music:'court',theme:'gar',w:78,start:[2,8],arena:62,checks:[31,55],
+{lv:1,n:3,boss:['swan','SWAN'],name:'THE GARDEN COURT',music:'court',theme:'gar',w:78,start:[2,8],arena:62,checks:[33,55],
  map:grid(78,(r,pit)=>{r(10,9,3,1,'#');r(14,7,3,1,'-');pit(18,19);pit(23,32);r(24,9,2,1,'-');r(27,8,2,1,'-');r(30,9,2,1,'-');r(37,9,2,1,'#');pit(43,49);r(56,8,3,1,'-')}),
  rings:[[47,4]],
  e:[['sign',5,0,'THE GARDEN COURT FOUNTAINS ONCE STOOD IN THE GARDENS OF VERSAILLES.','SOURCE: BRIEF GUIDE, NATIONAL GALLERY OF ART, 1976.'],['blob',8],['leaf',15,6],['knight',15],['heart',28,7],['leaf',38,8],['knight',35],['knight',52],['bust',58],['heart',57,7],
   ['docent',60,0,'DOCENT: THE STONE SWAN HAS LEFT ITS FOUNTAIN! ITS BODY IS SOLID ROCK.','STRIKE THE HEAD. IT REARS UP HIGH, THEN DIPS DOWN LOW. FOLLOW IT WITH YOUR BATON.']]},
-{lv:2,n:1,name:'EAST BUILDING ATRIUM',music:'atr',theme:'atr',step:1,w:60,start:[2,8],exit:[56,'Up the grand stair',5],checks:[30],
+{lv:2,n:1,name:'EAST BUILDING ATRIUM',music:'atr',theme:'atr',step:1,w:60,start:[2,8],exit:[56,'Up the grand stair',5],checks:[27],
  map:grid(60,r=>{r(9,9,5,1,'#');r(22,9,5,1,'#');r(29,8,3,1,'-');r(34,9,5,1,'#');for(let i=0;i<5;i++)r(46+i,9-i,14-i,1+i,'#')}),
  e:[['sign',4,0,'THE EAST BUILDING WAS DEDICATED ON JUNE 1, 1978. ITS TENNESSEE MARBLE MATCHES THE WEST BUILDING.','SOURCE: NATIONAL GALLERY PRESS RELEASE, MAY 17, 2019.'],['docent',7,0,'DOCENT: A DRAGON FLEW UP TO THE ROOF! CLIMB THE ATRIUM TO REACH IT.','THE LOOSE SHAPES HOVER, THEN DASH. DUCK UNDER THEM OR STRIKE FIRST.'],['blob',14],['tri',19,6],['leaf',24,8],['knight',29],['leaf',30,7],['bust',36,8],['knight',43],['heart',52,4]]},
 {lv:2,n:2,name:'THE CLIMB',music:'atr',theme:'atr',step:1,w:20,h:46,start:[1,42],exit:[3,'Out to the roof',7],checks:[13,13.1,15],ckY:{13:34,13.1:26,15:14},
@@ -1396,9 +1397,10 @@ let mode='title',frame=0,sel=0,sc=null,si=0,P=null,E=[],shots=[],parts=[],cam=0,
 const NEED=[0,300,800,1500,3500,6000,9999];let st=null;
 const fresh=()=>({hp:8,max:8,atk:1,lif:1,lv:1,exp:0,key:0,t:0,falls:0,done:{},ck:0});
 const MW={art:[16,24],lamp:[16,24],ink:[16,7],worm:[16,20],page:[16,12],docent:[16,24],sign:[16,24],stranger:[16,16],blob:[16,16],putto:[16,14],eagle:[16,11],tri:[16,16],knight:[16,24],bust:[16,16],spark:[16,10],key:[8,8],leaf:[8,8],heart:[8,8]},HP={ink:1,worm:2,page:1,shade:18,blob:1,putto:1,eagle:1,tri:1,bust:2,knight:4,boss:18,swan:20,drag:18},XP={ink:60,worm:60,page:50,shade:1000,blob:50,putto:50,eagle:70,swan:700,drag:900,tri:80,bust:70,knight:150,boss:500};
-function load(i,ck){si=i;sc=SC[i];st.ck=ck||0;sc.tiles=sc.map.map(r=>r.slice());if(st.done['gate'+i])opened();E=[];shots=[];parts=[];bossE=null;gate=null;finish=0;
+const ckX=c=>sc.ckY?c%100:c;
+function load(i,ck){si=i;sc=SC[i];if(i===1&&ck===115)ck=0;if(ck&&!(sc.checks||[]).includes(ck))ck=(sc.checks||[]).slice().sort((a,b)=>Math.abs(a-ck)-Math.abs(b-ck))[0]||0;st.ck=ck||0;sc.tiles=sc.map.map(r=>r.slice());if(st.done['gate'+i])opened();E=[];shots=[];parts=[];bossE=null;gate=null;finish=0;
  sc.e.forEach(([t,x,y,...say],n)=>{const id=i+':'+n;if(st.done[id])return;const[w,h]=MW[t],solidY=(y?y+1:sc.h-2)*16;E.push({t,id,x:x*16+(16-w)/2,y:t==='putto'||t==='eagle'||t==='tri'||t==='page'?y*16:solidY-h-(w===8?3:0),w,h,hp:HP[t]||0,vx:0,vy:0,f:-1,tm:40+n*13%50,ph:n*1.7,sh:n%2?'hi':'lo',st:'',inv:0,say,y0:y*16,c:n%3})});
- const sx=ck%100||sc.start[0];P={x:sx*16,y:((sc.ckY||{})[ck]||sc.start[1])*16+8,sy:sc.start[1]*16+8,vx:0,vy:0,f:1,g:false,atk:0,inv:0,kb:0,cr:false,pogo:false,wk:0,rope:null,rl:0,safe:sx*16};cam=clamp(P.x-112,0,sc.w*16-W);camy=clamp(P.y-100,0,sc.h*16-H);lift=sc.lift?{x:sc.lift[0]*16,y:sc.lift[ck?1:2],a:sc.lift[1],b:sc.lift[2]}:null;mov=(sc.mv||[]).map(([x,y,w,a,p])=>({x:x*16-w*8,x0:x*16-w*8,y:y*16,w:w*16,a:a*16,p}));ban=150;music(sc.music);if(Q)keep()}
+ const sx=ckX(ck||0)||sc.start[0];P={x:sx*16,y:((sc.ckY||{})[ck]||sc.start[1])*16+8,sy:((sc.ckY||{})[ck]||sc.start[1])*16+8,vx:0,vy:0,f:1,g:false,atk:0,inv:ck?90:0,kb:0,cr:false,pogo:false,wk:0,rope:null,rl:0,safe:sx*16};cam=clamp(P.x-112,0,sc.w*16-W);camy=clamp(P.y-100,0,sc.h*16-H);lift=sc.lift?{x:sc.lift[0]*16,y:sc.lift[ck?1:2],a:sc.lift[1],b:sc.lift[2]}:null;mov=(sc.mv||[]).map(([x,y,w,a,p])=>({x:x*16-w*8,x0:x*16-w*8,y:y*16,w:w*16,a:a*16,p}));ban=150;music(sc.music);if(Q)keep()}
 // ===== the overworld and the side view share one officer and one save =====
 let Q=null,QL=0,easy=false,sure=0;// Q: the shared save while a stage is being played
 const menuT=()=>bon?BON:[...(TOP.has()?[['cont','CONTINUE']]:[]),['new',sure?'SURE? GO AGAIN':'NEW GAME'],['doc','DOCENT: '+(easy?'ON':'OFF')],['more','BONUS STAGES']];
@@ -1480,12 +1482,12 @@ function player(){
  P.on=0;c=mvy(P,P.g?1:P.vy,4,9,24,P.drop>0);
  if(lift){if(P.on===lift){const d=(held.down-held.up)*1.25;lift.y=clamp(lift.y+d,lift.a,lift.b);P.y=lift.y-24}else if(P.g&&Math.abs(P.x-lift.x-8)<70){const w=P.y+24<=lift.a+8?lift.a:lift.b;lift.y+=clamp(w-lift.y,-1.5,1.5)}}
  if(c){if(P.vy>=0||P.g){if(!P.g&&P.vy>3)hissy();P.g=true;P.vy=0;P.pogo=false;P.rl=0;if(P.kb<8)P.kb=0;if(c==='>')mvx(P,.6,4,9,2,20);if(c==='<')mvx(P,-.6,4,9,2,20);
-   if(c!=='-'&&sol(P.x-14,P.y+26)&&sol(P.x+30,P.y+26)&&frame%10===0&&!P.on&&!E.some(e=>HP[e.t]&&Math.abs(e.x-P.x)<40)){P.safe=P.x;P.sy=P.y}}else P.vy=0}
+   if(c!=='-'&&(c!=='>'&&c!=='<'||sol(P.x+8+(c==='>'?70:-70),P.y+26))&&sol(P.x-14,P.y+26)&&sol(P.x+30,P.y+26)&&frame%10===0&&!P.on&&!E.some(e=>HP[e.t]&&Math.abs(e.x-P.x)<40)){P.safe=P.x;P.sy=P.y}}else P.vy=0}
  else if(P.g){P.g=false;P.vy=.5}
  if(P.g&&dir&&tl(P.x+8+dir*9,P.y+12)==='L'){if(st.key){st.key=0;st.done['gate'+si]=1;opened();sfx('door');parts.push({x:P.x-12,y:P.y-8,vx:0,vy:-.3,l:60,s:'UNLOCKED'})}else if(!P.gm){P.gm=1;say(sc.lv?'THE GATE IS LOCKED. THE SMALL KEY IS AT THE FAR END OF THE BALCONY. TAKE THE LIFT UP.':'THE GATE IS LOCKED. A SMALL KEY LIES ON A HIGH LEDGE BACK ALONG THE WALKWAY. LOOK FOR A BRASS RING.')}}else if(!dir)P.gm=0;
  if(bossE||gate!==null)P.x=clamp(P.x,sc.arena*16-2,sc.arena*16+242);
  if(P.y>sc.h*16+8){st.hp-=2;sfx('hurt');if(st.hp<=0){st.hp=0;mode='dead';deadT=0;track=null;return}P.x=P.safe;P.y=P.sy;P.vx=P.vy=0;P.inv=90;P.kb=0;P.g=true}
- const ck=P.g&&(sc.checks||[]).find(c=>st.ck<c&&P.x>c%100*16-(sc.step?32:0)&&P.x<c%100*16+40&&Math.abs(P.y-((sc.ckY||{})[c]||sc.start[1])*16-8)<30);if(ck){st.ck=ck;if(Q)keep();parts.push({x:P.x-8,y:P.y-8,vx:0,vy:-.3,l:70,s:'CHECKPOINT'});sfx('get')}
+ const ck=P.g&&(sc.checks||[]).find(c=>st.ck<c&&P.x>ckX(c)*16-(sc.step?32:0)&&P.x<ckX(c)*16+40&&Math.abs(P.y-((sc.ckY||{})[c]||sc.start[1])*16-8)<30);if(ck){st.ck=ck;if(Q)keep();parts.push({x:P.x-8,y:P.y-8,vx:0,vy:-.3,l:70,s:'CHECKPOINT'});sfx('get')}
  if(sc.arena&&!st.done['boss'+si]&&!bossE&&P.x>(sc.arena+5)*16){E=E.filter(e=>e.t==='lamp');shots=[];const[t,nm]=sc.boss,sw=t==='swan',dr=t==='drag',ik=t==='shade';bossE={t,nm,x:(sc.arena+12)*16-(sw?18:dr?20:0),y:sw?118:dr?-30:120,w:sw?56:dr?52:32,h:sw?42:dr?44:40,hp:HP[t],vx:0,vy:0,f:-1,tm:70,sh:sw||dr||ik?null:'hi',st:'intro',al:'hi',inv:0,hd:0};E.push(bossE);music('boss');sfx('roar');if(ik&&st.inkH!==st.falls){st.inkH=st.falls;say('DOCENT: PSST! LISTEN! A BATON CANNOT HURT WET INK.','STAND BY A GREEN LAMP. WAIT FOR THE INK TO CREEP CLOSE. THEN STRIKE THE LAMP!','THE LIGHT TURNS THE INK SOLID. NOW HIT IT, FAST, UNTIL IT MELTS AGAIN.')}}
  if(P.atk){P.atk--;if(P.atk>=3&&P.atk<=12)strike()}
  if(P.pogo&&P.vy>0){const b=[P.x+5,P.y+16,7,11];for(const e of E)if(HP[e.t]&&!e.inv&&ov(b,ebox(e))){P.vy=-4.2;P.co=0;P.pg=1;P.y-=2;sfx('pogo');if(e===bossE||e.t==='ink')clink(e);else damage(e,punch());break}

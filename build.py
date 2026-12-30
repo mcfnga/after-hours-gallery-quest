@@ -97,6 +97,11 @@ r("function placeAfter(){","""function unstick(){const f=(x,y)=>!blocked(x+PBOX[
 function placeAfter(){""")
 r("{placeChest();renderBg();sfx('secret')}save()}","{placeChest();unstick();renderBg();sfx('secret')}save()}")
 r("sfx('secret');placeChest();renderBg();save()}","sfx('secret');placeChest();unstick();renderBg();save()}")
+# ---- the guard never appears inside something solid or over a pit; older saves are moved to the nearest free spot ----
+r("function placeAfter(){","function clearSpot(){const f=(x,y)=>x>=0&&y>=-4&&x<=240&&y<=160&&!blocked(x+PBOX[0],y+PBOX[1],PBOX[2],PBOX[3],'player',P)&&tile(Math.floor((x+8)/16),Math.floor((y+12)/16))!=='P';if(!f(P.x,P.y))for(let d=1,go=1;go&&d<80;d++)for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]])if(f(P.x+a*d,P.y+b*d)){P.x+=a*d;P.y+=b*d;go=0;break}room.entry={x:P.x,y:P.y}}\nfunction placeAfter(){")
+r("P.warpLock=true;\n const vk=","P.warpLock=true;clearSpot();\n const vk=")
+r("oldPx:old.px,oldPy:old.py,px1:nx,py1:ny}","oldPx:old.px,oldPy:old.py,px1:P.x,py1:P.y}")
+r("e:[['putto',7,7]],chest:{x:2,y:7,item:'key',hidden:'switch'}","e:[['putto',7,4]],chest:{x:2,y:7,item:'key',hidden:'switch'}")
 # ---- only real works hang in the West Building ----
 r("y=side?(H-h)/2:10;ctx.fillStyle='#0b0f22f6'","y=side?(H-h)/2:A.wide?8:10;ctx.fillStyle='#0b0f22f6'")
 r("const tx=side?x+w+16:10,cw=side?Math.floor((W-tx-6)/8):30;","const tx=side?x+w+16:A.wide?4:10,cw=side?Math.floor((W-tx-6)/8):A.wide?31:30;")
@@ -190,6 +195,19 @@ r("rc(ctx,52,4,154,14,15)","rc(ctx,48,4,164,14,15)");r("txt(bossE.nm,56,7,32)","
 r("rc(ctx,8,16,st.max*8+2,10,16);rc(ctx,9,17,st.max*8,8,15);for(let i=0;i<st.hp;i++)rc(ctx,10+i*8,18,6,6,22);","const pw=Math.min(8,120/st.max|0);rc(ctx,8,16,st.max*pw+2,10,16);rc(ctx,9,17,st.max*pw,8,15);for(let i=0;i<st.hp;i++)rc(ctx,10+i*pw,18,pw-2,6,22);")
 r("function draw(){ctx.imageSmoothingEnabled=false;","function draw(){ctx.imageSmoothingEnabled=false;if(mode==='top')return TOP.draw(ctx);")
 r("function tick(){update();","function tick(){if(mode==='top'){frame++;TOP.update();for(const k in tap)tap[k]=0;return}update();")
+# ---- safe respawns in the side view: checkpoints on firm, still ground, and a moment of grace ----
+r("arena:62,checks:[31,55]","arena:62,checks:[33,55]")
+r("exit:[56,'Up the grand stair',5],checks:[30]","exit:[56,'Up the grand stair',5],checks:[27]")
+r("r(113,10,6,1,'>');","r(113,10,6,1,'>');r(114,10,3,1,'#');")
+r("function load(i,ck){si=i;sc=SC[i];st.ck=ck||0;","function load(i,ck){si=i;sc=SC[i];if(ck&&!(sc.checks||[]).includes(ck))ck=(sc.checks||[]).slice().sort((a,b)=>Math.abs(a-ck)-Math.abs(b-ck))[0]||0;st.ck=ck||0;")
+# checkpoint 115 used to be read as column 15, near the start; only the balconies pack a row number into the hundreds
+r("checks:[43,73,115]","checks:[43,73,114]")
+r("if(ck&&!(sc.checks||[]).includes(ck))","if(i===1&&ck===115)ck=0;if(ck&&!(sc.checks||[]).includes(ck))")
+r("function load(i,ck){","const ckX=c=>sc.ckY?c%100:c;\nfunction load(i,ck){")
+r("const sx=ck%100||sc.start[0]","const sx=ckX(ck||0)||sc.start[0]")
+r("P.x>c%100*16-(sc.step?32:0)&&P.x<c%100*16+40","P.x>ckX(c)*16-(sc.step?32:0)&&P.x<ckX(c)*16+40")
+r("sy:sc.start[1]*16+8,vx:0,vy:0,f:1,g:false,atk:0,inv:0","sy:((sc.ckY||{})[ck]||sc.start[1])*16+8,vx:0,vy:0,f:1,g:false,atk:0,inv:ck?90:0")
+r("if(c!=='-'&&sol(P.x-14,P.y+26)","if(c!=='-'&&(c!=='>'&&c!=='<'||sol(P.x+8+(c==='>'?70:-70),P.y+26))&&sol(P.x-14,P.y+26)")
 # ---- touch controls drawn as solid pictures, so dark-mode browser add-ons cannot fade them away ----
 r('<meta name="viewport"','<meta name="darkreader-lock">\n<meta name="color-scheme" content="dark">\n<meta name="viewport"')
 r("border-radius:50%;background:#ffffff10;border:2px solid #ffffff22;touch-action:none}","touch-action:none}\n@media (max-width:349px) and (orientation:portrait){#dpad{width:130px;height:130px}}\n.pad canvas{position:absolute;inset:0;width:100%;height:100%;background:none;image-rendering:auto;pointer-events:none}")
