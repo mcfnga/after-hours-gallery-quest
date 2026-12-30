@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch();await Promise.all(process.argv.slice(2).map(async(mode,i)=>{const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file://'+require('path').join(__dirname,'../index.html'));await p.waitForTimeout(400);
+const src=fs.readFileSync(__dirname+'/replay-player.js','utf8');const r=await p.evaluate(`(()=>{const DOC=${mode.startsWith('d')};${src}})()`);console.log('=== '+mode+'\n'+r.log.join('\n'));if(!r.log.some(l=>l.includes('won true')))process.exitCode=1;await p.close()}));await b.close()})()

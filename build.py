@@ -1,0 +1,198 @@
+"""Build index.html, the combined game, from the two source games and the West Building additions.
+
+Run: python3 build.py
+Each r(old, new) must match exactly once, so the build stops if a source file changes underneath it.
+"""
+import os
+HERE=os.path.dirname(os.path.abspath(__file__))
+src=lambda n:open(os.path.join(HERE,'src',n),encoding='utf-8')
+import re
+H=src('side-view.html').read();O=src('top-down.html').read()
+def mk(s):
+    def rep(a,b,n=1):
+        assert s[0].count(a)==n,(s[0].count(a),a[:90]);s[0]=s[0].replace(a,b)
+    return rep
+g=[O[O.index("<script>\n{")+len("<script>\n{"):O.rindex("}\n</script>")]]
+r=mk(g)
+# --- top-down game: own offscreen picture, own save, input and loop handed over
+r("const cv=document.getElementById('g');const ctx=cv.getContext('2d');","const cv=document.createElement('canvas');cv.width=256;cv.height=200;const ctx=cv.getContext('2d');")
+r("afterHoursNGA.save.v1","afterHoursNGA.quest.v1")
+# PLAYER UNIFORM: gray top, black hat and trousers, gray edge on the black parts
+r("const SPR={guard:guardSet(null),","const suit=(top,mid,leg)=>[...top.map((q,i)=>i&&i<5?q.replace(/n/g,'H').replace(/k/g,'K'):q),...mid,...leg.map(q=>q.replace(/k/g,'K'))],SUIT={n:'#868992',N:'#b2b5bc',H:'#17171c',K:'#5c5e6a',g:'#1c1c22'};\nconst suits=(t,m,l)=>l.map(q=>mk(suit(t,m,q),SUIT)),SPR={guard:{d:suits(G_TOP,G_DOWN_MID,[LEGS0,LEGS1]),u:suits(G_UP_TOP,G_UP_MID,[LEGS0,LEGS1]),r:suits(G_SIDE,[],[SIDE_L0,SIDE_L1]),l:[SIDE_L0,SIDE_L1].map(q=>mk(suit(G_SIDE,[],q),SUIT,true))},")
+a=g[0].index("const KEYMAP=");b=g[0].index("// ================= game state")
+g[0]=g[0][:a]+"const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0,pressed=k=>held[k]&&!prev[k];\n\n"+g[0][b:]
+r("held[k]=keyHeld[k]||touchHeld[k]||padHeld[k]||tap[k]?1:0;tap[k]=0}","held[k]=GAME.key(k)}")
+r(",touchHeld={...held},padHeld={...held};",";")
+a=g[0].index("// ================= loop =");g[0]=g[0][:a]
+r("try{localStorage.setItem(SK,JSON.stringify(S));saveExists=true}catch(e){}}","if(S.demo)return;try{localStorage.setItem(SK,JSON.stringify(S));saveExists=true}catch(e){}}")
+r("deaths:0,time:0}}","deaths:0,time:0,side:{lv:1,atk:1,lif:1,exp:0,run:{}}}}")
+r("mode='title';titleSel=0;music('title')}return}","GAME.title()}return}")
+# doorway into the side view
+r("const D=room.D;if(D.exits&&D.exits[d]){if(!fade)","const D=room.D,l=sideDoor(d);if(l>=0){if(!fade){const no=SIDE[l].need();if(no){P.x=clamp(P.x,4,W-20);say(no)}else{fade={t:0,side:l};sfx('door')}}return}if(D.exits&&D.exits[d]){if(!fade)")
+r("if(!room.M.rooms[nk]){","if(!room.M.rooms[nk]){if(room.mapId==='eb'&&room.key==='1,2'&&d==='e'&&!room.msgCd){P.x=W-20;say('The Library is quiet now. Every word is back on its page.');room.msgCd=60}")
+r("if(fade){fade.t++;","if(fade){fade.t++;if(fade.side!==undefined){if(fade.t>=14){const l=fade.side;fade=null;goSide(l)}return}")
+r("function checkEdge(){","""// Places entered in side view: overworld doorway -> stage, and what beating its boss opens
+const SIDE=[
+ {map:'wb0',room:'6,1',d:'e',item:'pass',sign:'Stairs to the walkway',need:()=>F('boss:wb1')?'':'A gate blocks the stairs. A note reads: CLOSED UNTIL THE LIONS ARE BACK IN GALLERY 45.'},
+ {map:'wb1',room:'4,1',d:'e',item:'court',sign:'East: the long hall',need:()=>S.it.rope?'':'There are gaps and high ledges ahead. You need something to swing on. Look for a rope in the Spanish and British galleries, to the south.'},
+ {map:'eb',room:'2,0',d:'e',item:'roof',sign:'East: up to the roof',need:()=>''},
+ {map:'eb',room:'1,2',d:'e',item:'bossKey',sign:'East: the Library',need:()=>''}];
+function sideDoor(d){return SIDE.findIndex((q,i)=>q.map===room.mapId&&q.room===room.key&&q.d===d&&!F('side'+i))}
+function goSide(l){S.inSide=l;const q=SIDE[l];room.entry={x:13*16,y:5*16-2};save();cur=null;GAME.side(l,S)}
+function backFrom(l,won){const q=SIDE[l];S.inSide=null;P=P||mkPlayer(0,0);mode='play';toast=null;dialog=fade=scroll=null;for(const k in held)held[k]=1;if(won){S.f['side'+l]=1;delete S.side.run[l];if(l===2)S.f['boss:eb']=1}cur=null;bannerTxt='';enterRoom(q.map,q.room,13*16,5*16-2);P.dir=won?'r':'l';fade={t:14};if(won)give(q.item);save()}
+function checkEdge(){""")
+r("if(item==='heart'){S.maxHp+=2;S.hp=S.maxHp}\n","if(item==='heart'){S.maxHp+=2;S.hp=S.maxHp}if(['pass','court','roof'].includes(item))S.it[item]=1;\n")
+r("heart:['Heart Container!'","pass:['You got the Concourse Pass!','The walkway is quiet, and the way to the East Building is open. Take the stairs again to walk straight through.'],court:['The swan is back on its fountain!','The doors to the East Garden Court are open. Go east to walk straight in.'],roof:['The dragon is home!','The Roof Terrace is open. Step out and see the city at night.'],heart:['Heart Container!'")
+r("damage(e,1);\n","damage(e,1+.35*(S.side.atk-1));\n")
+r("DOCENT: That Velvet Rope can reach the brass post across the gap. Line up with it and press B!']","DOCENT: That Velvet Rope can reach the brass post across the gap. Line up with it and press B!',F('side0')?'The walkway is quiet now. Thank you!':'Past the gap, stairs lead down to the walkway. Something in armor is stomping around down there!']")
+r("if(!F('boss:wb1'))return'Lions hate","if(!F('side1'))return'A stone swan is loose past the East Sculpture Hall. Unlock its east door and go through.';if(!F('boss:wb1'))return'Lions hate")
+r("return'The dragon roosts on the Roof Terrace. Rope it down while it flies, then strike.'","if(!F('side3'))return'The Master Key is lost in the Library. Clear the Concourse Exhibitions room, then take its east door.';if(!F('side2'))return'The dragon is on the roof. Cross the Mezzanine and Bridge 416 to the ornate door.';return'The dragon is home. Step out onto the Roof Terrace.'")
+r("'You’ll need the Master Key from the Upper Level, and a way across the Mezzanine’s open atrium.'","F('side3')?'You have the Master Key! Go up through the Mezzanine and over the bridge.':'You’ll need the Master Key. It was in the Library when the ink got loose. That’s east of the Concourse Exhibitions room.'")
+r("'1,2':{name:'Concourse Exhibitions',doors:{w:'o',n:'o'}","'1,2':{name:'Concourse Exhibitions',doors:{w:'o',n:'o',e:'o'}")
+r("chest:{x:1,y:7,item:'bossKey'}","chest:{x:1,y:7,item:'heart'}")
+r("if(D.name&&D.name!==bannerTxt)","{const q=SIDE.find((q,i)=>q.map===mapId&&q.room===key&&!F('side'+i));if(q)toast={t:200,s:q.sign}}if(D.name&&D.name!==bannerTxt)")
+r("rope across to the Concourse.'","rope across. '+(F('side0')?'The stairs lead to the East Building.':'The stairs at the east door go down to the walkway.')")
+r("case 'D':floorT(g,x,y,tx,ty);","case 'D':floorT(g,x,y,tx,ty);if(tx===15&&SIDE.some((q,i)=>q.map===room.mapId&&q.room===room.key&&(q.item==='pass'||!F('side'+i)))){g.fillStyle='#2a2430';g.fillRect(x,y,16,16);for(let i=0;i<4;i++){g.fillStyle=['#8a7f98','#655b74','#4a4256','#352e40'][i];g.fillRect(x+i*4,y+1,3,14)}break}")
+r("[['baton',1],['flashlight',S.it.flashlight],['rope',S.it.rope]]","[['baton',1],['flashlight',S.it.flashlight],['rope',S.it.rope],['pass',S.it.pass]]")
+r("IC.baton=shape(","IC.pass=shape(16,16,g=>{g.rect(1,3,14,10,'#1b1b2f');g.rect(2,4,12,8,'#efe9da');g.rect(2,4,12,3,'#3a62b8');g.rect(3,8,4,3,'#8a6a22');g.rect(8,8,5,1,'#55596a');g.rect(8,10,4,1,'#55596a')});\nIC.baton=shape(")
+r("if(deadT>90&&(pressed('a')||pressed('start')))","if(deadT>90&&(pressed('a')||pressed('b')||pressed('start')))")
+# BATON ON B in both views: B baton/talk/open, A item
+r("if(pressed('a')&&!P.atk){if(!interact()","if(pressed('b')&&!P.atk){if(!interact()")
+r("if(pressed('b')&&!P.atk)useItem();","if(pressed('a')&&!P.atk&&!dialog&&mode==='play')useItem();")
+r("Face someone and press A.","Face someone and press B.")
+r("Use your baton with A.","Use your baton with B.")
+r("Press B to shine it.","Press A to shine it.");r("Press B to throw it.","Press A to throw it.")
+r("Line up with it and press B!","Line up with it and press A!")
+r("s:'B: '+ITEMNAME","s:'A: '+ITEMNAME");r("No item for B yet","No item for A yet")
+r("(isTouch?'A':'Z')+': close'","(isTouch?'B':'X')+': close'");r("(isTouch?'A':'Z')+': View artwork'","(isTouch?'B':'X')+': View artwork'")
+r("if(S.sel)ctx.drawImage(IC[S.sel],bx+1,4);","ctx.drawImage(IC.baton,bx+1,4);")
+r("ctx.strokeRect(bx-1,2,20,20)}","ctx.strokeRect(bx+31,2,20,20)}")
+r("ctx.drawImage(IC.baton,bx+33,4);","if(S.sel)ctx.drawImage(IC[S.sel],bx+33,4);")
+# ---- West Building look, more artworks, easier cat ----
+r("const ARTPLACE={'wb1:2,0':[[4,'ginevra'],[11,'stgeorge']],'wb1:2,2':[[4,'rembrandt'],[11,'vermeer']]",src('west-art.js').read()+"const ARTPLACE={'wb1:2,0':[[4,'ginevra'],[7,'farnese'],[11,'stgeorge']],'wb1:2,2':[[2,'leyster'],[4,'rembrandt'],[11,'vermeer'],[13,'balance']]")
+r("[12,'vangogh']],'wb1:4,2':[[12,'wivenhoe']],'wb1:5,2':[[4,'watson'],[11,'skater']]","[8,'boulevard'],[10,'roses'],[12,'vangogh'],[14,'watering']],'wb1:4,2':[[2,'reading'],[10,'keelmen'],[12,'wivenhoe']],'wb1:5,2':[[1,'copley'],[3,'breezing'],[5,'watson'],[10,'whitegirl'],[12,'skater'],[14,'niagara']]")
+r("// ================= tile rendering =================",src('west-rooms.js').read()+"// ================= tile rendering =================")
+r("function floorT(g,x,y,tx,ty){const th=room.M.theme;","function floorT(g,x,y,tx,ty){const th=room.M.theme,S1=west();if(S1){westFloor(g,x,y,tx,ty,S1);return}")
+r(" case '#':{g.fillStyle=TH.w"," case '#':{const S1=west();if(S1){westWall(g,x,y,tx,ty,S1,h);break}g.fillStyle=TH.w")
+r("cat:{hp:10,w:32,h:24,box:[3,4,26,18],dmg:2","cat:{hp:6,w:32,h:24,box:[3,4,26,18],dmg:1")
+r("const sp=e.hp<=4?1.25:1;","const sp=e.hp<=2?1.1:.9;")
+r("e.st='crouch';e.tm=32;","e.st='crouch';e.tm=46;")
+r("e.vx=Math.cos(toP)*3.1*sp;e.vy=Math.sin(toP)*3.1*sp","e.vx=Math.cos(toP)*2.6*sp;e.vy=Math.sin(toP)*2.6*sp")
+r("e.tm=S.docent?60:40}","e.tm=S.docent?100:80}")
+r("e.fire=S.docent?170:110+ri(60);shoot(ecx,ecy,pcx,pcy,1.5,","e.fire=S.docent?260:200+ri(60);shoot(ecx,ecy,pcx,pcy,1.15,")
+# ---- round Rotunda, octagonal gallery, Little Dancer ----
+r("// ================= tile rendering =================",src('west-shapes.js').read()+"// ================= tile rendering =================")
+r("npcs:[{x:8,y:6,k:'cons'}],t:[\"..............\",\"...T......T...\",\".T..........T.\",\"......WW......\",\"......WW......\",\".T..........T.\",\"...T......T...\",\"..............\",\"..............\"]","shape:'round',npcs:[{x:9,y:3,k:'cons'}],t:Array(9).fill('..............')")
+r("item:'flashlight',hidden:'clear'},t:[\"..............\",\"..............\",\"..TT......TT..\",\"..............\",\"..............\",\"..............\",\"..TT......TT..\"","item:'flashlight',hidden:'clear'},shape:'oct',t:[\"..............\",\"..............\",\"...T......T...\",\"..............\",\"..............\",\"..............\",\"...T......T...\"")
+r("e:[['knight',3,3],['knight',10,3],['blob',4,6],['blob',9,6]],chest:{x:6,y:4,item:'flashlight'","e:[['knight',3,3],['knight',10,3],['blob',5,6],['blob',8,6]],chest:{x:6,y:4,item:'flashlight'")
+r("item:'map'},t:[\"..............\",\"..T..T..T..T..\",\"..............\",\"..............\",\"..............\"","item:'map'},t:[\"..............\",\"..T..T..T..T..\",\"..............\",\"..............\",\"....Y.........\"")
+r("rows[6][10]='H';","rows[6][10]='H';shapeTiles(rows,D);")
+r("const SOLID=new Set('#f","const SOLID=new Set('Y#f")
+r("const c=tile(Math.floor(xx/16),Math.floor(yy/16));\n","const c=tile(Math.floor(xx/16),Math.floor(yy/16));if(room.D.shape&&shut(Math.floor(xx),Math.floor(yy)))return true;\n")
+r("if(SOLID.has(c)&&!'WwTO'.includes(c)||p.x<0","if(room.D.shape&&shut(p.x|0,p.y|0)||SOLID.has(c)&&!'WwTO'.includes(c)||p.x<0")
+r("if(room.art)drawWallArt(g);room=prevRoom}","drawShape(g);drawDancer(g);if(room.art)drawWallArt(g);room=prevRoom}")
+r("for(let k=1;k<=7;k++)for(const s of[1,-1])","for(let k=1;k<=(room.D.shape?16:7);k++)for(const s of[1,-1])")
+# a chest that appears under the player's feet used to trap them: step them clear of it
+r("function placeAfter(){","""function unstick(){const f=(x,y)=>!blocked(x+PBOX[0],y+PBOX[1],PBOX[2],PBOX[3],'player',P);if(f(P.x,P.y))return;for(let d=1;d<40;d++)for(const[a,b]of[[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]])if(f(P.x+a*d,P.y+b*d)){P.x+=a*d;P.y+=b*d;return}}
+function placeAfter(){""")
+r("{placeChest();renderBg();sfx('secret')}save()}","{placeChest();unstick();renderBg();sfx('secret')}save()}")
+r("sfx('secret');placeChest();renderBg();save()}","sfx('secret');placeChest();unstick();renderBg();save()}")
+# ---- only real works hang in the West Building ----
+r("y=side?(H-h)/2:10;ctx.fillStyle='#0b0f22f6'","y=side?(H-h)/2:A.wide?8:10;ctx.fillStyle='#0b0f22f6'")
+r("const tx=side?x+w+16:10,cw=side?Math.floor((W-tx-6)/8):30;","const tx=side?x+w+16:A.wide?4:10,cw=side?Math.floor((W-tx-6)/8):A.wide?31:30;")
+r("const ARTN=Object.keys(ART).length;",src('west-art-2.js').read()+"const ARTN=Object.keys(ART).length;")
+r("function drawWallArt(g){for(const[c,k]of room.art){","function drawWallArt(g){for(const[c,k]of room.art){if(ART[k].wide){const w=ART[k].wide*16,x=c*16;g.fillStyle='#8c8068';g.fillRect(x,0,w,16);g.fillStyle='#efe7d3';g.fillRect(x+1,0,w-2,15);g.drawImage(ART[k].img,x+3,1,w-6,13);g.fillStyle='#efe9da';g.fillRect(x+w/2-3,16,6,2);continue}if(ART[k].img.height>ART[k].img.width){const x=c*16,A=ART[k].img;g.fillStyle='#3a2a08';g.fillRect(x+1,0,14,15);g.fillStyle='#e3c066';g.fillRect(x+2,1,12,13);g.drawImage(A,x+3,2,10,11);g.fillStyle='#efe9da';g.fillRect(x+5,15,6,2);continue}")
+r("room.art.find(([c])=>c===tx)","room.art.find(([c,k])=>tx>=c&&tx<c+(ART[k].wide||1))")
+r("function drawAnim(){","function drawAnim(){animShape();")
+r("function artFacing(){if(P.dir!=='u')return null;const[fx,fy]=facingPoint(12),tx=Math.floor(fx/16),ty=Math.floor(fy/16);","function artFacing(){const[fx,fy]=facingPoint(12),tx=Math.floor(fx/16),ty=Math.floor(fy/16);if(tile(tx,ty)==='Y')return'dancer';if(P.dir!=='u')return null;")
+r("const ARTPLACE={","""ART.dancer={t:'Little Dancer Aged Fourteen',a:'Edgar Degas',d:'1878-1881',m:'Wax, hair, fabric',g:'West Building Ground Floor, Gallery 3',n:'Degas dressed her in real fabric: a bodice, a skirt and linen slippers. Her wig is real human hair, tied with a ribbon.',img:shape(36,52,()=>{})};
+const ARTPLACE={""")
+g[0]+="""saveExists=!!loadSave();
+if(document.fonts&&document.fonts.load)document.fonts.load('8px "Press Start 2P"').catch(()=>{});
+// what the side-view half may ask of this half
+TOP={art:ART,update,initAudio,setMute(m){muted=m;if(master)master.gain.value=m?0:.45},back:backFrom,save,
+ draw(c){draw();c.fillStyle='#000';c.fillRect(0,0,256,224);c.drawImage(cv,0,12)},
+ has:()=>!!(saveExists=!!loadSave()),stop(){cur=null},
+ start(kind,easy){for(const k in held)held[k]=1;
+  if(kind==='cont'){S=loadSave();if(!S)return false;if(S.inSide!=null){P=mkPlayer(0,0);room={mapId:S.map,key:S.room,entry:{x:S.px,y:S.py}};GAME.side(S.inSide,S);return true}startGame(false);return true}
+  S=newSave(easy);
+  if(kind.startsWith('demo')){const l=+kind[4],D=[{map:'wb0',room:'6,1',px:64,lv:3},{map:'wb1',room:'4,1',px:192,lv:1},{map:'eb',room:'2,0',px:200,lv:5},{map:'eb',room:'1,2',px:200,lv:4}][l],hp=(easy?12:8)+(l===1?0:l?4:2);
+   Object.assign(S,{demo:1,map:D.map,room:D.room,px:D.px,py:78,maxHp:hp,hp,sel:'rope',it:{flashlight:1,rope:1},ck:[D.map,D.room,D.px/16,5],side:{lv:D.lv,atk:[1,1,2,2,3,4][D.lv],lif:1+(D.lv>2),exp:[0,0,300,800,1500,3500][D.lv],run:{},seen:l===1?0:1}});S.bk={wb0:1,wb1:1,eb:1};
+   for(const k of['boss:wb0','hc:wb0','boss:wb1','hc:wb1','mall','clr:eb:1,2','door:wb1:4,1:e','door:wb1:5,1:w','door:eb:2,0:e','door:eb:3,0:w'])S.f[k]=1;
+   startGame(false);P.dir='r';say(l===0?['BONUS START: You already have the Velvet Rope. Face the brass post and press A to cross the gap.','Then go around the post and out the east door. This run is not saved.']:['BONUS START: Go out the east door to begin. This run is not saved.']);return true}
+  startGame(true);return true}};
+window.__game={get S(){return S},get room(){return room},get P(){return P},get mode(){return mode},get fade(){return fade},held,give,enterRoom,get dialog(){return dialog},clearDialog(){dialog=null},get scroll(){return scroll},maps:MAPS,sideDoor2:(m,k,d)=>SIDE.findIndex((q,i)=>q.map===m&&q.room===k&&q.d!==undefined&&q.d===d&&!F('side'+i))};
+"""
+# --- side-view half hosts the page
+h=[H];r=mk(h)
+r("<title>After Hours: The Walkway</title>",'<title>After Hours: The Combined Quest</title>\n<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">')
+h[0]=re.sub(r'<meta name="claude:search"[^>]*>','<meta name="claude:search" content="A playable retro museum adventure in two views. Explore a gallery after closing from above, room by room, then walk through a doorway into a side-scrolling action stage and come back with a prize. Pixel art in a gilt frame on a midnight wall, with keyboard, touch and gamepad controls and automatic saving.">',h[0])
+r("After Hours side-scrolling test level","After Hours game screen")
+r("<script>\n{\n","<script>\nlet TOP=null;const GAME={};\n{\n")
+r("#bA{right:0;top:4px}#bB{left:0;top:44px}","#bA{right:0;top:4px}#bB{left:0;top:44px}\n#bX{position:absolute;left:0;bottom:0;height:40px;padding:0 14px;border-radius:20px;background:#ffffff1c;border:1px solid #ffffff33;font:600 13px/38px system-ui,sans-serif;touch-action:none;visibility:hidden}\nbody.top #bX{visibility:visible}")
+r('<div id="bS">Start</div>','<div id="bS">Start</div><div id="bX">Swap</div>')
+r("['bS','start']]){","['bS','start'],['bX','swap']]){")
+r("a:0,b:0,start:0}),held","a:0,b:0,start:0,swap:0}),held")
+r("Enter:'start',KeyP","KeyC:'swap',KeyQ:'swap',ShiftLeft:'swap',ShiftRight:'swap',Enter:'start',KeyP")
+r("if(B(9))padH.start=1}","if(B(9))padH.start=1;if(B(8)||B(3)||B(4)||B(5))padH.swap=1}")
+i=re.search(r"const SK='([^']+)'",h[0]);assert i,'SK'
+h[0]=h[0].replace(i.group(0),"const SK='afterHoursNGA.quest.v1'")
+r("function audio(){","function audio(){if(TOP)TOP.initAudio();")
+r("function setMute(m){muted=m;","function setMute(m){muted=m;TOP.setMute(m);")
+r("if(document.hidden){if(mode==='play')mode='pause';","if(document.hidden){if(Q)keep();if(mode==='play')mode='pause';")
+# menu
+r("if(q)","if(q)",h[0].count("if(q)")) if "if(q)" in h[0] else None
+r("sel%=4;if(hit('up')||hit('down')){sel=(sel+(hit('up')?3:1))%4;sfx('menu')}if(hit('a')||hit('start')||hit('b')){sfx('level');begin(sel)}return}",
+  "{const M=menuT(),n=M.length;sel%=n;if(hit('up')||hit('down')){sel=(sel+(hit('up')?n-1:1))%n;sure=0;sfx('menu')}if(hit('a')||hit('start')||hit('b')){const k=M[sel][0];if(bon&&hit('b')){bon=0;sel=0;sfx('menu')}else if(k==='more'){bon=1;sel=0;sfx('menu')}else if(k==='doc'){easy=!easy;sfx('menu')}else if(k==='new'&&TOP.has()&&!sure){sure=1;sfx('menu')}else{sfx('level');sure=0;bon=0;track=null;mode='top';if(!TOP.start(k,easy))mode='title';else if(mode==='top')skin(1)}}}return}")
+r("sel=clamp((y-154)/13|0,0,3);tap.start=1","const n=(y-154)/13|0,M=menuT();if(y>208&&bon)tap.b=1;else if(n<M.length){if(sel!==n)sure=0;sel=n;tap.start=1}")
+r("['THE WALKWAY','THE ROTUNDA','THE ATRIUM','THE LIBRARY'].forEach((l,i)=>{const y=157+i*13;txt((i+1)+' '+l,130,y","menuT().map(m=>m[1]).forEach((l,i)=>{const y=157+i*13;txt(l,130,y")
+r("isTouch?'TAP A STAGE':'UP/DOWN + SPACE'","bon?(isTouch?'  TAP: BACK':'     X: BACK'):isTouch?'TAP TO CHOOSE':'UP/DOWN + SPACE'")
+r("y>152&&y<210","y>152")
+r("isTouch?134:118,211","isTouch?126:118,211")
+r("function begin(l){","""// ===== the overworld and the side view share one officer and one save =====
+let Q=null,QL=0,easy=false,sure=0;// Q: the shared save while a stage is being played
+const menuT=()=>bon?BON:[...(TOP.has()?[['cont','CONTINUE']]:[]),['new',sure?'SURE? GO AGAIN':'NEW GAME'],['doc','DOCENT: '+(easy?'ON':'OFF')],['more','BONUS STAGES']];
+const BON=[['demo1','ROTUNDA'],['demo0','WALKWAY'],['demo3','LIBRARY'],['demo2','ATRIUM']];let bon=0;
+const LEGT=$('legend').innerHTML;
+function skin(top){document.body.classList.toggle('top',!!top);$('bA').innerHTML='A<small>'+(top?'item':'jump')+'</small>';$('bB').innerHTML='B<small>'+'baton'+'</small>';
+ $('legend').innerHTML=top?'<b>Move</b> arrows / WASD &nbsp;·&nbsp; <b>Baton, talk, open</b> X &nbsp;·&nbsp; <b>Use item</b> Z or Space &nbsp;·&nbsp; <b>Swap item</b> C &nbsp;·&nbsp; <b>Pause and floor plan</b> Enter &nbsp;·&nbsp; <b>Mute</b> M':LEGT}
+GAME.key=k=>keyH[k]||touH[k]||padH[k]||tap[k]?1:0;
+GAME.title=()=>{bon=0;TOP.stop();skin(0);mode='title';sel=0;sure=0;track=null;tt=END;idle=0;for(const k in held)held[k]=1};
+GAME.side=(l,s)=>{Q=s;QL=l;const a=s.side,r=a.run[l]||{};st=Object.assign(fresh(),r,{lv:a.lv,atk:a.atk,lif:a.lif,exp:a.exp,max:s.maxHp,hp:Math.max(1,Math.min(s.hp,s.maxHp))});st.done={...r.done};skin(0);for(const k in held)held[k]=1;dlg=null;finish=0;clearT=0;mode='play';fade={t:12};load(r.si||l*3,st.ck);if(!a.seen){a.seen=1;const J=isTouch?'A':'Z',B=isTouch?'B':'X';say('NOW YOU SEE THE BUILDING FROM THE SIDE! '+J+' JUMPS AND '+B+' SWINGS THE BATON.','SUITS OF ARMOR GUARD HIGH OR LOW. STAND TO STRIKE HIGH, CROUCH TO STRIKE LOW. STRIKE WHERE THE SHIELD IS NOT.','HOLD DOWN IN THE AIR TO STRIKE BELOW. PRESS UP TO TALK, READ, OR GO THROUGH A DOOR.')}};
+// one officer grows stronger across four stages, so each stage keeps the punch it was tuned for
+const punch=()=>Q?[1.3,2,2,2.2][QL]*(.85+.15*st.atk):st.atk;
+// write progress back; doors opened, checkpoints and creatures cleared all stay done
+function keep(){const a=Q.side;a.lv=st.lv;a.atk=st.atk;a.lif=st.lif;a.exp=st.exp;Q.maxHp=st.max;if(st.hp>0)Q.hp=st.hp;a.run[QL]={si,ck:st.ck,key:st.key,t:st.t,falls:st.falls,inkH:st.inkH,done:{...st.done}};TOP.save()}
+function leave(won){keep();const s=Q,l=QL;Q=null;if(won)s.hp=s.maxHp;s.deaths+=won?st.falls:0;track=null;mode='top';skin(1);TOP.back(l,won)}
+function begin(l){""")
+r("function hang(R,g,k,cx,y)","""{const c=TOP.art.dancer.img.getContext('2d');rc(c,0,0,36,52,0);rc(c,0,40,36,12,16);c.drawImage(ART.dancer.img,4,4)}
+// six more West Building works, shared with the top-down galleries and matched to the NES palette
+for(const k of['breezing','copley','roses','boulevard','niagara','watering']){const a=TOP.art[k],w=a.img.width,h=a.img.height,[c,g]=mkc(w,h),src=a.img.getContext('2d').getImageData(0,0,w,h).data,pal=NES.map(q=>[1,3,5].map(i=>parseInt(q.slice(i,i+2),16)));
+ for(let i=0;i<w*h;i++){let b=0,bd=1e9;const v=[0,1,2].map(j=>src[i*4+j]),m=(v[0]+v[1]+v[2])/3,u=v.map(x=>m+(x-m)*1.7);pal.forEach((q,n)=>{const d=(q[0]-u[0])**2+(q[1]-u[1])**2+(q[2]-u[2])**2;if(d<bd){bd=d;b=n}});rc(g,i%w,i/w|0,1,1,b)}
+ ART[k]={w,h,img:c,say:[(a.t+'. '+a.a+', '+a.d+'. '+a.m+'.').toUpperCase(),a.n.toUpperCase(),'SOURCE: NATIONAL GALLERY OF ART OPEN DATA.']}}
+function hang(R,g,k,cx,y)""")
+r("if(x%5===3&&![8,18,33,48].includes(x))paint(g,X,48,(x/5|0))}","}")
+r("hang(R,g,'oranges',800,44);","hang(R,g,'oranges',800,44);hang(R,g,'breezing',380,46);hang(R,g,'copley',456,46);hang(R,g,'roses',624,46);hang(R,g,'boulevard',704,46);hang(R,g,'niagara',912,46);hang(R,g,'watering',56,44);")
+r("['bust',47],['blob',51]]","['bust',47],['blob',51],['art',23.25,0,'breezing'],['art',28,0,'copley'],['art',38.5,0,'roses'],['art',43.5,0,'boulevard'],['art',56.5,0,'niagara'],['art',3,0,'watering']]")
+r("ban=150;music(sc.music)}","ban=150;music(sc.music);if(Q)keep()}")
+r("if(ck){st.ck=ck;","if(ck){st.ck=ck;if(Q)keep();")
+r("st.hp=st.max;mode='play';sfx('level')}","st.hp=st.max;mode='play';sfx('level');if(Q)keep()}")
+r("if(P.inv||mode!=='play')return;st.hp-=d;","if(P.inv||mode!=='play')return;if(Q&&Q.docent)d=1;st.hp-=d;")
+r("if(sel===2){mode='title';sel=0;track=null;tt=END;id","if(sel===2&&Q){leave(false);return}if(sel===2){mode='title';sel=0;track=null;tt=END;id")
+r("'QUIT TO TITLE'],sel)","Q?'LEAVE FOR NOW':'QUIT TO TITLE'],sel)")
+r("(hit('a')||hit('start')||hit('b'))){if(sc.lv<3){","(hit('a')||hit('start')||hit('b'))){if(Q){leave(true);return}if(sc.lv<3){")
+r("['NEXT: THE ROTUNDA','NEXT: THE ATRIUM','NEXT: THE LIBRARY','END OF TEST STAGES'][sc.lv]","'BACK TO THE GALLERIES'")
+h[0]=h[0].replace("damage(e,st.atk)","damage(e,punch())")
+r("&&st.lv<4){lvPend=0;","&&st.lv<NEED.length-1){lvPend=0;")
+r("NEED=[0,300,800,1500,9999]","NEED=[0,300,800,1500,3500,6000,9999]")
+r("rc(ctx,52,4,154,14,15)","rc(ctx,48,4,164,14,15)");r("txt(bossE.nm,56,7,32)","txt(bossE.nm,52,7,32)");r("rc(ctx,102+i*5,7,4,8","rc(ctx,107+i*5,7,4,8")
+# long life bars shrink to fit
+r("rc(ctx,8,16,st.max*8+2,10,16);rc(ctx,9,17,st.max*8,8,15);for(let i=0;i<st.hp;i++)rc(ctx,10+i*8,18,6,6,22);","const pw=Math.min(8,120/st.max|0);rc(ctx,8,16,st.max*pw+2,10,16);rc(ctx,9,17,st.max*pw,8,15);for(let i=0;i<st.hp;i++)rc(ctx,10+i*pw,18,pw-2,6,22);")
+r("function draw(){ctx.imageSmoothingEnabled=false;","function draw(){ctx.imageSmoothingEnabled=false;if(mode==='top')return TOP.draw(ctx);")
+r("function tick(){update();","function tick(){if(mode==='top'){frame++;TOP.update();for(const k in tap)tap[k]=0;return}update();")
+r("function boot(d){if(d&&d.st){st=d.st;load(d.si,st.ck);mode='pause'}","function boot(){")
+h[0]=re.sub(r"if\(hot&&hot\.snapshot\).*?:\{\}\);","",h[0],count=1)
+i=h[0].index("<script>\nlet TOP=null;const GAME={};\n")+len("<script>\nlet TOP=null;const GAME={};\n")
+h[0]=h[0][:i]+"// ########## the top-down game ##########\n{"+g[0]+"}\n// ########## the side view, which also runs the page ##########\n"+h[0][i:]
+out=h[0].replace('@@FONT@@',src('font.txt').read());open(os.path.join(HERE,'index.html'),'w',encoding='utf-8').write(out)
+print('Wrote index.html,',len(out.encode()),'bytes')

@@ -1,44 +1,67 @@
-# After Hours: A Gallery Quest
+# After Hours: The Combined Quest
 
-A SNES-style top-down adventure set in the National Gallery of Art after closing. You play a security officer sweeping the Sculpture Garden, the West Building, and the East Building to return escaped painting creatures to their frames.
+A retro browser game set in an art museum at night. You explore the National Gallery of Art campus from above, room by room, then cross into side-scrolling stages and back again.
 
-**Play:** https://mcfnga.github.io/after-hours-gallery-quest/
+## Play
 
-## Controls
+**Play online:** https://mcfnga.github.io/after-hours-gallery-quest/
 
-| Action | Keyboard | Touch | Gamepad |
-|---|---|---|---|
-| Move | Arrows / WASD | D-pad | Left stick / D-pad |
-| A: baton, talk, open | Z / Space | A | A / Cross |
-| B: use item | X or B | B | B / X |
-| Swap item | C | SWAP | Y / shoulders |
-| Pause & floor plan | Enter | START | Start |
-| Mute | M | — | — |
+Or open `index.html` in a browser. The whole game is in that one file. The top-down text loads the Press Start 2P font from Google Fonts and falls back to a plain font offline.
 
-Progress saves automatically in the player's browser (localStorage), per device.
+| Action | Keyboard |
+| --- | --- |
+| Move | Arrow keys or WASD |
+| B: baton, and talk, open or look in the top-down view | X |
+| A: use an item in the top-down view, jump in the side view | Z or Space |
+| Swap item in the top-down view | C |
+| Talk, read or enter in the side view | Up |
+| Start or pause | Enter |
+| Mute | M |
 
-## World
+Phones and tablets get on-screen buttons, and gamepads work too. Progress is saved in the browser.
 
-- **Sculpture Garden:** overworld hub; start at the Pavilion Café.
-- **West Building, Ground Floor:** find the Flashlight; boss: Cat and Kittens.
-- **West Building, Main Floor:** find the Velvet Rope; boss: the Lions of Gallery 45.
-- **East Building:** Concourse, Atrium, Mezzanine, Bridge 416; boss: the dragon on the Roof Terrace.
+## Build
 
-Room layouts are loosely inspired by the published visitor floor plans. All art, sprites, music, and sound are original and generated in code; no collection images are included.
+`index.html` is generated, so change the files in `src/` or `build.py` and rebuild:
 
-## Artworks
+```
+python3 build.py
+```
 
-Twelve real West Building paintings hang in the galleries that match their real locations. Face one and press A to see an 8-bit version with its title, artist, date, medium, gallery and a short note. Titles, dates, media and gallery numbers come from the [NGA open data](https://github.com/NationalGalleryOfArt/opendata) snapshot of 2026-12-01; the pixel art is hand-drawn interpretation, not reproductions.
+| File | What it holds |
+| --- | --- |
+| `src/top-down.html` | The original top-down game |
+| `src/side-view.html` | The side-view stages, which also host the page, input and sound |
+| `src/west-art.js`, `src/west-art-2.js` | Pixel-art versions of West Building works, with their labels |
+| `src/west-rooms.js`, `src/west-shapes.js` | West Building floors, walls and shaped rooms |
+| `build.py` | Joins the two games and applies the changes between them |
 
-## Run locally
+To take a work off a wall, delete its entry in `ARTPLACE`, in `build.py` or at the end of `src/west-art-2.js`.
 
-The game is one self-contained file. Open `index.html` in a browser, or serve the folder:
+## Test
 
-```sh
-python3 -m http.server 8000
-# then visit http://localhost:8000
+The tests need Node and [Playwright](https://playwright.dev) with Chromium.
+
+```
+npm install playwright
+npx playwright install chromium
+node tests/labels.cjs         # opens every top-down artwork label
+node tests/replay.cjs doc s1  # an automated player finishes the full quest twice
 ```
 
 ## Deploy
 
-Pushing to `main` runs `.github/workflows/pages.yml`, which publishes the repo root to GitHub Pages. One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+Pushing to `main` runs `.github/workflows/pages.yml`, which publishes the repository to GitHub Pages.
+
+## Artwork and rights
+
+The pixel art and music were made for this game, and no collection images are included. Titles, artists and dates come mainly from the National Gallery of Art's [open data](https://github.com/NationalGalleryOfArt/opendata), as of December 30, 2026. Gallery numbers can change.
+
+Most of the works shown are marked open access in that data. These four West Building works are not confirmed as open access:
+
+- Family of Saltimbanques, Pablo Picasso
+- Improvisation 31 (Sea Battle), Wassily Kandinsky
+- The Farm, Joan Miró
+- The Shaw 54th Regiment Memorial, Augustus Saint-Gaudens (a long-term loan)
+
+The side-view lettering is based on Press Start 2P, under the SIL Open Font License in `src/FONT-LICENSE.txt`. No license has been chosen for the rest of this repository.
