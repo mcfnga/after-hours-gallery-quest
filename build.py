@@ -31,8 +31,14 @@ r("mode='title';titleSel=0;music('title')}return}","GAME.title()}return}")
 r("if(c==='L'){if((S.keys[m]||0)>0)","if(c==='L'){if((S.keys[m]||0)>0&&m==='wb1'&&room.key==='2,1'&&!F(SWAN)&&S.keys[m]+SWANKEYS.filter(k=>!F(k)).length<2){say('Save this key! The locked door in the East Sculpture Hall needs it first.');room.msgCd=60}\n  else if((S.keys[m]||0)>0)")
 r("function loadSave(){try{const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);if(d&&d.v===1)return d}}catch(e){}return null}","""const SWAN='door:wb1:4,1:e',SWANKEYS=['ch:wb1:4,0','ch:wb1:2,0'];
 // Older saves may have spent both keys elsewhere, which shut the swan's hall for good. Open its door for them.
+// A save made at the moment of defeat has no life left. Wake up at the last entrance with life restored, as after any defeat.
+function revive(d){if(d.inSide==null&&!(d.hp>0)){d.hp=Math.min(d.maxHp,d.docent?d.maxHp:6);if(d.ck){d.map=d.ck[0];d.room=d.ck[1];d.px=d.ck[2]*16;d.py=d.ck[3]*16-2}}return d}
 function freeSwan(d){if(d.f&&!d.f[SWAN]&&!((d.keys||{}).wb1>0)&&SWANKEYS.every(k=>d.f[k]))d.f[SWAN]=d.f['door:wb1:5,1:w']=1;return d}
-function loadSave(){try{const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);if(d&&d.v===1)return freeSwan(d)}}catch(e){}return null}""")
+function loadSave(){try{const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);if(d&&d.v===1)return revive(freeSwan(d))}}catch(e){}return null}""")
+# ---- barred rooms say why the door is shut, and shades explain themselves once ----
+r(" if(c==='H'&&room.mapId==='garden'){"," if(c==='H'&&room.shut){say(['The door is barred until every creature in here is beaten.',...(room.ents.some(e=>e.t==='shade')?[SHADETIP()]:[]),'To leave now, press Start and then A. That takes you back to the entrance.']);room.msgCd=60}\n if(c==='H'&&room.mapId==='garden'){")
+r("function bump(fx,fy){","const SHADETIP=()=>'Your baton passes through shades. '+(S.sel==='flashlight'?'':'Press '+(isTouch?'Swap':'C')+' to pick the Flashlight. ')+'Shine the Flashlight on one with A, then strike it with B.';\nfunction bump(fx,fy){")
+r(" renderBg();save()}\nfunction setShut"," if(room.shut){toast={t:220,s:'The door is barred!'};if(S.it.flashlight&&!F('tip:shade')&&room.ents.some(e=>e.t==='shade')){S.f['tip:shade']=1;say(['The door is barred until every creature in here is beaten.',SHADETIP()])}}\n renderBg();save()}\nfunction setShut")
 # doorway into the side view
 r("const D=room.D;if(D.exits&&D.exits[d]){if(!fade)","const D=room.D,l=sideDoor(d);if(l>=0){if(!fade){const no=SIDE[l].need();if(no){P.x=clamp(P.x,4,W-20);say(no)}else{fade={t:0,side:l};sfx('door')}}return}if(D.exits&&D.exits[d]){if(!fade)")
 r("if(!room.M.rooms[nk]){","if(!room.M.rooms[nk]){if(room.mapId==='eb'&&room.key==='1,2'&&d==='e'&&!room.msgCd){P.x=W-20;say('The Library is quiet now. Every word is back on its page.');room.msgCd=60}")

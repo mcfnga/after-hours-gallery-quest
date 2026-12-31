@@ -417,8 +417,10 @@ const DOORPOS={n:[[7,0],[8,0]],s:[[7,10],[8,10]],w:[[0,5]],e:[[15,5]]};
 let S=null,saveExists=false;
 const SWAN='door:wb1:4,1:e',SWANKEYS=['ch:wb1:4,0','ch:wb1:2,0'];
 // Older saves may have spent both keys elsewhere, which shut the swan's hall for good. Open its door for them.
+// A save made at the moment of defeat has no life left. Wake up at the last entrance with life restored, as after any defeat.
+function revive(d){if(d.inSide==null&&!(d.hp>0)){d.hp=Math.min(d.maxHp,d.docent?d.maxHp:6);if(d.ck){d.map=d.ck[0];d.room=d.ck[1];d.px=d.ck[2]*16;d.py=d.ck[3]*16-2}}return d}
 function freeSwan(d){if(d.f&&!d.f[SWAN]&&!((d.keys||{}).wb1>0)&&SWANKEYS.every(k=>d.f[k]))d.f[SWAN]=d.f['door:wb1:5,1:w']=1;return d}
-function loadSave(){try{const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);if(d&&d.v===1)return freeSwan(d)}}catch(e){}return null}
+function loadSave(){try{const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);if(d&&d.v===1)return revive(freeSwan(d))}}catch(e){}return null}
 function save(){if(!S||!room)return;S.map=room.mapId;S.room=room.key;S.px=room.entry.x;S.py=room.entry.y;if(S.demo)return;try{localStorage.setItem(SK,JSON.stringify(S));saveExists=true}catch(e){}}
 function newSave(docent){return{v:1,docent,map:'garden',room:'0,1',px:128,py:78,ck:['garden','0,1',8,5],maxHp:docent?10:6,hp:docent?10:6,it:{},sel:null,keys:{},bk:{},mp:{},f:{},deaths:0,time:0,side:{lv:1,atk:1,lif:1,exp:0,run:{}}}}
 const F=k=>!!S.f[k];
@@ -504,6 +506,7 @@ function enterRoom(mapId,key,px,py){
  if(mapId==='wb1')S.f.mall=1;if(mapId==='eb')S.f.eb=1;
  if(D.boss&&!F('boss:'+mapId))music('boss');else music(M.music);
  {const q=SIDE.find((q,i)=>q.map===mapId&&q.room===key&&!F('side'+i));if(q)toast={t:200,s:q.sign}}if(D.name&&D.name!==bannerTxt){bannerTxt=D.name;bannerT=150}
+ if(room.shut){toast={t:220,s:'The door is barred!'};if(S.it.flashlight&&!F('tip:shade')&&room.ents.some(e=>e.t==='shade')){S.f['tip:shade']=1;say(['The door is barred until every creature in here is beaten.',SHADETIP()])}}
  renderBg();save()}
 function setShut(on){room.shut=on;const D=room.D;for(const d in D.doors)for(const[x,y]of DOORPOS[d]){const c=room.tiles[y][x];if(on&&c==='D')room.tiles[y][x]='H';if(!on&&c==='H')room.tiles[y][x]='D'}renderBg()}
 function tile(tx,ty){if(tx<0||ty<0||tx>15||ty>10)return '.';return room.tiles[ty][tx]}
@@ -763,11 +766,13 @@ function updPlayer(){
  // enemy contact
  const pb=pbox();for(const e of room.ents){if(e.stun||e.dying)continue;if(e.t==='dragon'&&e.st==='fly')continue;if(ov(pb,boxOf(e))){const b=boxOf(e);hurt(EN[e.t].dmg,b[0]+b[2]/2,b[1]+b[3]/2)}}
 }
+const SHADETIP=()=>'Your baton passes through shades. '+(S.sel==='flashlight'?'':'Press '+(isTouch?'Swap':'C')+' to pick the Flashlight. ')+'Shine the Flashlight on one with A, then strike it with B.';
 function bump(fx,fy){const tx=Math.floor(fx/16),ty=Math.floor(fy/16),c=tile(tx,ty);if(room.msgCd)return;
  if(c==='L'||c==='M'){const d=doorAt(tx,ty);if(!d)return;const m=room.mapId;
   if(c==='L'){if((S.keys[m]||0)>0&&m==='wb1'&&room.key==='2,1'&&!F(SWAN)&&S.keys[m]+SWANKEYS.filter(k=>!F(k)).length<2){say('Save this key! The locked door in the East Sculpture Hall needs it first.');room.msgCd=60}
   else if((S.keys[m]||0)>0){S.keys[m]--;unlock(d)}else{say('This door is locked. You need a Small Key.');room.msgCd=60}}
   else{if(S.bk[m]){unlock(d)}else{say('An ornate door with a golden lock. It needs the Master Key.');room.msgCd=60}}}
+ if(c==='H'&&room.shut){say(['The door is barred until every creature in here is beaten.',...(room.ents.some(e=>e.t==='shade')?[SHADETIP()]:[]),'To leave now, press Start and then A. That takes you back to the entrance.']);room.msgCd=60}
  if(c==='H'&&room.mapId==='garden'){say('The Mall Entrance is locked for the night. Try the 7th Street Entrance to the north.');room.msgCd=60}}
 function doorAt(tx,ty){for(const d in DOORPOS)for(const[x,y]of DOORPOS[d])if(x===tx&&y===ty&&room.D.doors&&room.D.doors[d])return d;return null}
 function unlock(d){S.f[doorFlag(room.mapId,room.key,d)]=1;S.f[doorFlag(room.mapId,nbr(room.key,d),OPP[d])]=1;sfx('door');for(const[x,y]of DOORPOS[d])room.tiles[y][x]='D';renderBg();save()}
