@@ -368,5 +368,27 @@ async function lookNew(){if(!/\\\\.github\\\\.io$/.test(location.hostname)||newe
  newer=n;vEl.textContent='New version: tap to update';vEl.classList.add('new');if(mode==='title'&&!location.search.includes('v='+n))takeNew()}catch(e){}}
 vEl.addEventListener('click',takeNew);lookNew();setInterval(()=>{if(!document.hidden)lookNew()},120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)lookNew()});addEventListener('pageshow',e=>{if(e.persisted)lookNew()});
 function boot(){""".replace('\\\\','\\'))
+# --- no accidental zoom. Safari ignores user-scalable=no, so every element refuses the gestures and the page cancels what still gets through.
+h[0]=h[0].replace("touch-action:manipulation","touch-action:none")
+r("*{box-sizing:border-box;min-width:0}","*{box-sizing:border-box;min-width:0;touch-action:none}\nhtml.zoomed,html.zoomed body,html.zoomed #app,html.zoomed #row,html.zoomed #frame,html.zoomed #g{touch-action:pan-x pan-y pinch-zoom}\n#unzoom{display:none;position:fixed;left:0;top:0;z-index:9;transform-origin:0 0;padding:14px 20px;border-radius:26px;background:#e3b04a;color:#0d1024;font:700 17px/22px system-ui,sans-serif;white-space:nowrap;box-shadow:0 0 0 3px #0d1024}\nhtml.zoomed.stay #unzoom{display:block}")
+r('<div id="ver" role="button"></div>','<div id="ver" role="button"></div>\n<div id="unzoom" role="button">Zoomed in: tap to fix</div>')
+r("\nfunction boot(){","""
+// ===== zoom =====
+const root=document.documentElement,VV=window.visualViewport,big=()=>!!VV&&VV.scale>1.04,own=t=>t&&t.closest&&t.closest('.pad,#snd,#ver,#unzoom');
+for(const t of['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>{if(isTouch&&(!big()||own(e.target)))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.cancelable&&(!big()||own(e.target)))e.preventDefault()},{passive:false});
+// The second of two quick taps near each other would zoom. The buttons act on the finger going down, so nothing is lost by cancelling it.
+let tapT=0,tapX=0,tapY=0;document.addEventListener('touchend',e=>{const q=e.changedTouches[0],n=performance.now(),two=n-tapT<400&&Math.hypot(q.clientX-tapX,q.clientY-tapY)<60;tapT=n;tapX=q.clientX;tapY=q.clientY;if(two&&e.cancelable&&!(e.target.closest&&e.target.closest('#snd,#ver,#unzoom')))e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault());
+// If the page is zoomed anyway: put it back quietly, and if that does not work, show a button where it can be seen.
+const vMeta=document.querySelector('meta[name=viewport]'),vNorm=vMeta.content;let zT=0;
+function unzoom(){vMeta.content='width=device-width,initial-scale=1.0001,minimum-scale=1,maximum-scale=1,user-scalable=no';setTimeout(()=>{vMeta.content=vNorm},60)}
+function zoomed(){const z=isTouch&&big();root.classList.toggle('zoomed',z);if(!z){clearTimeout(zT);zT=0;root.classList.remove('stay');return}
+ const u=$('unzoom');u.style.transform='translate('+(VV.offsetLeft+12/VV.scale)+'px,'+(VV.offsetTop+12/VV.scale)+'px) scale('+1/VV.scale+')';
+ if(!zT)zT=setTimeout(()=>{unzoom();zT=setTimeout(()=>{if(big())root.classList.add('stay');else zT=0},500)},300)}
+if(VV){VV.addEventListener('resize',zoomed);VV.addEventListener('scroll',zoomed);zoomed()}
+// Last resort: save and open the page afresh, which starts at normal size.
+$('unzoom').addEventListener('click',()=>{unzoom();setTimeout(()=>{if(!big())return;try{if(Q)keep();else if(mode==='top')TOP.save()}catch(e){}location.replace(location.pathname+'?z='+Date.now()%1e6)},350)});
+function boot(){""")
 out=h[0].replace('@@FONT@@',src('font.txt').read());open(os.path.join(HERE,'index.html'),'w',encoding='utf-8').write(out)
 print('Wrote index.html,',len(out.encode()),'bytes')

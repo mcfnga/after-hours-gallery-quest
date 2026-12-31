@@ -53,6 +53,7 @@ node tests/fuzz.cjs           # random play in every rope room, and the way back
 node tests/doors.cjs          # side view: doorways win over labels, and every label can still be read
 node tests/respawn.cjs        # side view: every fall and checkpoint, then five seconds without touching anything
 node tests/creatures.cjs      # no creature starts or stays inside something solid, and barred rooms can be cleared
+node tests/zoom.cjs           # pinches and double taps must not zoom the page; the way back if they do
 node tests/version.cjs        # the version label and the update notice
 node tests/labels.cjs         # opens every top-down artwork label
 node tests/spawns.cjs         # checks every spot where the guard can appear
