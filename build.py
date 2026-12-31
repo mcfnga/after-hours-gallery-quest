@@ -322,6 +322,41 @@ r(" docent:guardSet({n:'#1f6f6a',N:'#3aa39a',y:'#efe9da',g:'#3b3b46'}),","""
   f=[...hd,'....khsssshk....','....kssssssk....','....kskssksk....','....kssssssk....',...body,...ft],u=[...hd,'....khhhhhhk....','....khhhhhhk....','....khhhhhhk....','....kshhhhsk....',...back,...ft],
   s=[...hd,'....khhsssssk...','....khssskssk...','....khsssssk....','.....kssssk.....','....kkyyyykk....','...knnnnnyynk...','...knnNnnnyyk...','..knnnNnnnyyk...','..knnNnnnnyyk...','..kyyyyyyyyyk...','...kkkkkkkkk....','.....kbbkbbk....'],
   p=[0,1];return{d:p.map(()=>mk(f,pal)),u:p.map(()=>mk(u,pal)),r:p.map(()=>mk(s,pal)),l:p.map(()=>mk(s,pal,true))}})(),""")
+# --- top-down: creatures never start or stay inside something solid
+r("{name:'Concourse Exhibitions',doors:{w:'o',n:'o',e:'o'},shutter:true,e:[['knight',3,2],['knight',10,6],['blob',4,6],['blob',9,2]]","{name:'Concourse Exhibitions',doors:{w:'o',n:'o',e:'o'},shutter:true,e:[['knight',5,1],['knight',8,7],['blob',5,7],['blob',8,1]]")
+r("function spawnBoss(b){","""// Floor the guard can walk to from here, and a way out for any walker that is inside a pedestal, wall, water, pit or crate.
+function reach(){const s=new Set,q=[[Math.floor((P.x+8)/16),Math.floor((P.y+11)/16)]];while(q.length){const[x,y]=q.pop(),k=x+','+y;if(s.has(k)||x<1||y<1||x>14||y>9)continue;const c=tile(x,y);if(s.size&&(SOLID.has(c)||c==='P'||room.crates.some(b=>Math.abs(b.x-x*16)<12&&Math.abs(b.y-y*16)<12)))continue;s.add(k);q.push([x+1,y],[x-1,y],[x,y+1],[x,y-1])}return s}
+const walker=e=>!EN[e.t].fly&&e.t!=='dragon',inside=e=>blocked(e.x+e.box[0],e.y+e.box[1],e.box[2],e.box[3],'walk',e);
+function settle(e){if(!walker(e)||!inside(e))return;const R=reach(),x0=e.x,y0=e.y,b=e.box;let best=null;
+ for(const far of[56,24,0]){for(let y=16;y<=160-e.h;y+=8)for(let x=16;x<=240-e.w;x+=8){if(blocked(x+b[0],y+b[1],b[2],b[3],'walk',e)||!R.has(Math.floor((x+e.w/2)/16)+','+Math.floor((y+b[1]+b[3]/2)/16)))continue;
+   if(Math.hypot(x+e.w/2-P.x-8,y+e.h/2-P.y-8)<far||room.ents.some(o=>o!==e&&ov([x+b[0],y+b[1],b[2],b[3]],boxOf(o))))continue;const d=Math.hypot(x-x0,y-y0);if(!best||d<best[0])best=[d,x,y]}if(best)break}
+ if(best){e.x=best[1];e.y=best[2];e.kbt=0;e.sk=0}}
+function spawnBoss(b){""")
+r("P.warpLock=true;clearSpot();","P.warpLock=true;clearSpot();room.ents.forEach(settle);")
+r("function updEnemy(e){const d=EN[e.t];","function updEnemy(e){const d=EN[e.t];if(walker(e)){if(!inside(e))e.sk=0;else if((e.sk=(e.sk||0)+1)>40)settle(e)}")
+# --- side view: after a fall, a defeat or a checkpoint, everything waits for the first press; safe spots are still ground away from pits
+r("r(9,10,16,1,'>');pit(25,26);","r(9,10,11,1,'>');pit(25,26);")
+r("r(105,10,8,1,'<');r(113,10,6,1,'>');r(114,10,3,1,'#');pit(119,120);","r(107,10,6,1,'<');pit(119,120);")
+r("checks:[43,73,114]","checks:[41,72,114]")
+r("['knight',41]","['knight',38]")
+r("['spark',109],['spark',116],['knight',122],","['spark',110],['knight',127],")
+r("checks:[33,55]","checks:[36,55]")
+r("['leaf',38,8],['knight',35],['knight',52],","['leaf',38,8],['knight',41],['knight',53],")
+r("c!=='-'&&(c!=='>'&&c!=='<'||sol(P.x+8+(c==='>'?70:-70),P.y+26))&&sol(P.x-14,P.y+26)&&sol(P.x+30,P.y+26)&&frame%10===0&&!P.on&&!E.some(e=>HP[e.t]&&Math.abs(e.x-P.x)<40)","c==='#'&&!P.on&&!P.hold&&stillAt(P.x+8,P.y+26)&&!E.some(e=>(HP[e.t]||e.t==='spark')&&Math.abs(e.x-P.x)<40)")
+r("function act(){","""// Still ground: no belt underfoot and 2.75 squares from any pit, or the middle of a small island.
+function stillAt(x,y){for(const d of[-14,0,14])if(tl(x+d,y)!=='#')return false;const gap=s=>{for(let d=0;d<=44;d+=2)if(!sol(x+s*d,y))return d;return 99},l=gap(-1),r=gap(1);return l>44&&r>44||l>22&&r>22&&Math.abs(l-r)<9}
+// Waiting after a return: creatures, shots, belts and platforms hold still until a new press, or until a held button has lasted a second.
+function rest(){P.hold=1;shots=[];for(const e of E){if(e.t==='knight'){e.st='';e.tm=70;if(Math.abs(e.x-P.x)<56&&e.x0!==undefined&&Math.abs(e.x0-P.x)>=56)e.x=e.x0}}}
+function resting(){if(!P.hold)return false;P.hold++;const K=['up','down','left','right','a','b'];if(P.hold>20&&K.some(k=>hit(k))||P.hold>60&&K.some(k=>held[k])){P.hold=0;P.inv=Math.max(P.inv,90);return false}
+ const k={...held};for(const q in held)held[q]=0;const i=P.inv,x=P.x;player();P.x=x;P.inv=i;Object.assign(held,k);
+ const tc=clamp(P.x-112,0,sc.w*16-W);cam+=clamp(tc-cam,-8,8);camy+=clamp(clamp(P.y-100,0,sc.h*16-H)-camy,-8,8);return true}
+function act(){""")
+r(" player();if(mode!=='play')return;for(const e of E.slice())if("," if(resting())return;player();if(P.over=!P.g&&!P.rope&&tl(P.x+8,sc.h*16-4)==='.')P.calm=70;else if(P.g&&P.calm)P.calm--;if(mode!=='play')return;for(const e of E.slice())if(!(P.calm&&e.t==='knight'&&!e.inv&&e.st!=='thrust'&&(e.st='',e.tm=Math.max(e.tm,30),e.mv=0,1))&&(")
+r("(Math.abs(e.x-cam-120)<200&&Math.abs(e.y-P.y)<130))enemy(e);","(Math.abs(e.x-cam-120)<200&&Math.abs(e.y-P.y)<130)))enemy(e);")
+r("P.x=P.safe;P.y=P.sy;P.vx=P.vy=0;P.inv=90;P.kb=0;P.g=true}","P.x=P.safe;P.y=P.sy;P.vx=P.vy=0;P.inv=90;P.kb=0;P.atk=0;P.g=true;P.calm=0;rest();return}")
+r("ban=150;music(sc.music);if(Q)keep()}","ban=150;for(const e of E)e.x0=e.x;if(ck||mode==='play'&&st.falls)rest();music(sc.music);if(Q)keep()}")
+r(" {const e=!dlg&&!fade&&upAt();"," if(P.hold&&!dlg&&mode==='play'){const x=clamp(P.x+8-cam-28,2,W-58)|0;rc(ctx,x,P.y-camy-20,56,12,15);txt('READY?',x+4,P.y-camy-18,40)}\n {const e=!P.hold&&!dlg&&!fade&&upAt();")
+r("window.__side={","window.__side={checks:i=>[0,...(SC[i].checks||[])],")
 # The version number is always on screen. On the website, the page also looks for a newer version.txt and offers it, or takes it by itself on the title screen.
 VER=open(os.path.join(HERE,'version.txt')).read().strip()
 r('<div id="snd" role="button"></div>','<div id="snd" role="button"></div>\n<div id="ver" role="button"></div>')
