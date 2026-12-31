@@ -27,6 +27,12 @@ a=g[0].index("// ================= loop =");g[0]=g[0][:a]
 r("try{localStorage.setItem(SK,JSON.stringify(S));saveExists=true}catch(e){}}","if(S.demo)return;try{localStorage.setItem(SK,JSON.stringify(S));saveExists=true}catch(e){}}")
 r("deaths:0,time:0}}","deaths:0,time:0,side:{lv:1,atk:1,lif:1,exp:0,run:{}}}}")
 r("mode='title';titleSel=0;music('title')}return}","GAME.title()}return}")
+# ---- main floor keys: the swan's door always gets one. Two keys can be reached before it, and there are two other locks. ----
+r("if(c==='L'){if((S.keys[m]||0)>0)","if(c==='L'){if((S.keys[m]||0)>0&&m==='wb1'&&room.key==='2,1'&&!F(SWAN)&&S.keys[m]+SWANKEYS.filter(k=>!F(k)).length<2){say('Save this key! The locked door in the East Sculpture Hall needs it first.');room.msgCd=60}\n  else if((S.keys[m]||0)>0)")
+r("function loadSave(){try{const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);if(d&&d.v===1)return d}}catch(e){}return null}","""const SWAN='door:wb1:4,1:e',SWANKEYS=['ch:wb1:4,0','ch:wb1:2,0'];
+// Older saves may have spent both keys elsewhere, which shut the swan's hall for good. Open its door for them.
+function freeSwan(d){if(d.f&&!d.f[SWAN]&&!((d.keys||{}).wb1>0)&&SWANKEYS.every(k=>d.f[k]))d.f[SWAN]=d.f['door:wb1:5,1:w']=1;return d}
+function loadSave(){try{const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);if(d&&d.v===1)return freeSwan(d)}}catch(e){}return null}""")
 # doorway into the side view
 r("const D=room.D;if(D.exits&&D.exits[d]){if(!fade)","const D=room.D,l=sideDoor(d);if(l>=0){if(!fade){const no=SIDE[l].need();if(no){P.x=clamp(P.x,4,W-20);say(no)}else{fade={t:0,side:l};sfx('door')}}return}if(D.exits&&D.exits[d]){if(!fade)")
 r("if(!room.M.rooms[nk]){","if(!room.M.rooms[nk]){if(room.mapId==='eb'&&room.key==='1,2'&&d==='e'&&!room.msgCd){P.x=W-20;say('The Library is quiet now. Every word is back on its page.');room.msgCd=60}")

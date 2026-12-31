@@ -415,7 +415,10 @@ const DOORPOS={n:[[7,0],[8,0]],s:[[7,10],[8,10]],w:[[0,5]],e:[[15,5]]};
 
 // ================= save state =================
 let S=null,saveExists=false;
-function loadSave(){try{const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);if(d&&d.v===1)return d}}catch(e){}return null}
+const SWAN='door:wb1:4,1:e',SWANKEYS=['ch:wb1:4,0','ch:wb1:2,0'];
+// Older saves may have spent both keys elsewhere, which shut the swan's hall for good. Open its door for them.
+function freeSwan(d){if(d.f&&!d.f[SWAN]&&!((d.keys||{}).wb1>0)&&SWANKEYS.every(k=>d.f[k]))d.f[SWAN]=d.f['door:wb1:5,1:w']=1;return d}
+function loadSave(){try{const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);if(d&&d.v===1)return freeSwan(d)}}catch(e){}return null}
 function save(){if(!S||!room)return;S.map=room.mapId;S.room=room.key;S.px=room.entry.x;S.py=room.entry.y;if(S.demo)return;try{localStorage.setItem(SK,JSON.stringify(S));saveExists=true}catch(e){}}
 function newSave(docent){return{v:1,docent,map:'garden',room:'0,1',px:128,py:78,ck:['garden','0,1',8,5],maxHp:docent?10:6,hp:docent?10:6,it:{},sel:null,keys:{},bk:{},mp:{},f:{},deaths:0,time:0,side:{lv:1,atk:1,lif:1,exp:0,run:{}}}}
 const F=k=>!!S.f[k];
@@ -762,7 +765,8 @@ function updPlayer(){
 }
 function bump(fx,fy){const tx=Math.floor(fx/16),ty=Math.floor(fy/16),c=tile(tx,ty);if(room.msgCd)return;
  if(c==='L'||c==='M'){const d=doorAt(tx,ty);if(!d)return;const m=room.mapId;
-  if(c==='L'){if((S.keys[m]||0)>0){S.keys[m]--;unlock(d)}else{say('This door is locked. You need a Small Key.');room.msgCd=60}}
+  if(c==='L'){if((S.keys[m]||0)>0&&m==='wb1'&&room.key==='2,1'&&!F(SWAN)&&S.keys[m]+SWANKEYS.filter(k=>!F(k)).length<2){say('Save this key! The locked door in the East Sculpture Hall needs it first.');room.msgCd=60}
+  else if((S.keys[m]||0)>0){S.keys[m]--;unlock(d)}else{say('This door is locked. You need a Small Key.');room.msgCd=60}}
   else{if(S.bk[m]){unlock(d)}else{say('An ornate door with a golden lock. It needs the Master Key.');room.msgCd=60}}}
  if(c==='H'&&room.mapId==='garden'){say('The Mall Entrance is locked for the night. Try the 7th Street Entrance to the north.');room.msgCd=60}}
 function doorAt(tx,ty){for(const d in DOORPOS)for(const[x,y]of DOORPOS[d])if(x===tx&&y===ty&&room.D.doors&&room.D.doors[d])return d;return null}
