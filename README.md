@@ -50,6 +50,7 @@ node tests/barred.cjs         # barred rooms explain themselves, and defeat alwa
 node tests/crates.cjs         # pushes the crates around at random and checks they can always be solved
 node tests/rope.cjs           # throws the rope from everywhere and checks the guard always lands somewhere safe
 node tests/fuzz.cjs           # random play in every rope room, and the way back from every water square
+node tests/doors.cjs          # side view: doorways win over labels, and every label can still be read
 node tests/version.cjs        # the version label and the update notice
 node tests/labels.cjs         # opens every top-down artwork label
 node tests/spawns.cjs         # checks every spot where the guard can appear

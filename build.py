@@ -304,6 +304,24 @@ h[0]=re.sub(r"if\(hot&&hot\.snapshot\).*?:\{\}\);","",h[0],count=1)
 i=h[0].index("<script>\nlet TOP=null;const GAME={};\n")+len("<script>\nlet TOP=null;const GAME={};\n")
 h[0]=h[0][:i]+"// ########## the top-down game ##########\n{"+g[0]+"}\n// ########## the side view, which also runs the page ##########\n"+h[0][i:]
 import sys;sys.path.insert(0,HERE);import fights;h[0]=fights.apply(h[0])
+# One thing answers Up at a time: a doorway first, then whatever is nearest. The prompt and the button both ask upAt().
+r("function act(){for(const e of E)if(Math.abs(e.x+e.w/2-P.x-8)<18&&Math.abs(e.y+e.h-P.y-24)<10){","""function upAt(){if(!P||!P.g)return null;if(sc.exit&&Math.abs(P.x-sc.exit[0]*16-8)<16&&(!sc.exit[2]||Math.abs(P.y+24-sc.exit[2]*16)<4))return{t:'door',x:sc.exit[0]*16+16};
+ let b=null,d=18;for(const e of E)if((e.t==='sign'||e.t==='art'||e.t==='docent'||e.t==='stranger')&&Math.abs(e.y+e.h-P.y-24)<10){const q=Math.abs(e.x+e.w/2-P.x-8);if(q<d){d=q;b=e}}return b}
+function act(){const e=upAt();if(!e)return false;{if(e.t==='door'){fade={t:0,to:si+1};sfx('door');return true}""")
+r("\n if(sc.exit&&Math.abs(P.x-sc.exit[0]*16-8)<16&&(!sc.exit[2]||Math.abs(P.y+24-sc.exit[2]*16)<4)){fade={t:0,to:si+1};sfx('door');return true}return false}","return false}")
+i=h[0].index(" if(sc.exit&&P.g&&Math.abs(P.x-sc.exit[0]*16-8)<16");j=h[0].index("txt(s,x+4,y+2-camy,40)}",i)+len("txt(s,x+4,y+2-camy,40)}")
+h[0]=h[0][:i]+""" {const e=!dlg&&!fade&&upAt();if(e&&e.t==='door'){const x=clamp(e.x-cam-40,2,W-82)|0;rc(ctx,x,P.y-camy-38,80,14,15);txt('UP:ENTER',x+8,P.y-camy-35,40)}
+ else if(e){const s=e.t==='sign'?'UP:READ':e.t==='art'?'UP:LOOK':'UP:TALK',x=clamp(e.x-cam-24,2,W-66);y=e.t==='art'?e.y+30:e.y-18;rc(ctx,x|0,y-camy,64,12,15);txt(s,x+4,y+2-camy,40)}}""".replace("W-66);y=","W-66),y=")+h[0][j:]
+r("window.__side={","window.__side={pick:()=>upAt(),")
+# Docents: bare head and a royal blue cloak with gold trim, in both views.
+r("DOC=guard({k:11,n:43,s:55,H:43,K:11,B:11,P:43,Q:11,R:11});","""DOC={stand:edge(spr(['................','.....hhhhh......','....hhhhhhh.....','....hhhhhhhh....','....hhhsssss....','....hhssssss....','....hhsskssk....','....hsssssss....','.....ssssss.....','.....yyyyy......','....nnnynnnn....','...nnnnynnnnn...','...nNnnnynnNn...','..nnNnnnynnNnn..','..nnNnnnynnNnn..','..nnNnnnynnNnn..','..nNnnnnynnnNn..','..nNnnnnynnnNn..','.nnNnnnnynnnNnn.','.nnNnnnnynnnNnn.','.nnNnnnnynnnNnn.','.nyyyyyyyyyyyyn.','....kk...kk.....','....kkk..kkk....'],{h:7,s:55,k:15,n:18,N:34,y:40}),0)};""")
+r(" docent:guardSet({n:'#1f6f6a',N:'#3aa39a',y:'#efe9da',g:'#3b3b46'}),","""
+ docent:(()=>{const hd=['................','.....kkkkkk.....','....khhhhhhk....','....khhhhhhk....'],pal={n:'#2a52e0',N:'#6d8dff',y:'#ffd54a',h:'#5a3a22'},ft=['....kbbkkbbk....'],
+  body=['...kkyyyyyykk...','..knnnnyynnnnk..','.knnNnnyynnNnnk.','.knnNnnyynnNnnk.','.knNnnnyynnnNnk.','.kyyyyyyyyyyyyk.','..kkkkkkkkkkkk..'],
+  back=['...kknnnnnnkk...','..knnnnnnnnnnk..','.knnNnnnnnnNnnk.','.knnNnnnnnnNnnk.','.knNnnNnnNnnNnk.','.kyyyyyyyyyyyyk.','..kkkkkkkkkkkk..'],
+  f=[...hd,'....khsssshk....','....kssssssk....','....kskssksk....','....kssssssk....',...body,...ft],u=[...hd,'....khhhhhhk....','....khhhhhhk....','....khhhhhhk....','....kshhhhsk....',...back,...ft],
+  s=[...hd,'....khhsssssk...','....khssskssk...','....khsssssk....','.....kssssk.....','....kkyyyykk....','...knnnnnyynk...','...knnNnnnyyk...','..knnnNnnnyyk...','..knnNnnnnyyk...','..kyyyyyyyyyk...','...kkkkkkkkk....','.....kbbkbbk....'],
+  p=[0,1];return{d:p.map(()=>mk(f,pal)),u:p.map(()=>mk(u,pal)),r:p.map(()=>mk(s,pal)),l:p.map(()=>mk(s,pal,true))}})(),""")
 # The version number is always on screen. On the website, the page also looks for a newer version.txt and offers it, or takes it by itself on the title screen.
 VER=open(os.path.join(HERE,'version.txt')).read().strip()
 r('<div id="snd" role="button"></div>','<div id="snd" role="button"></div>\n<div id="ver" role="button"></div>')
