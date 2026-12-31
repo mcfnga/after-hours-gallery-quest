@@ -741,7 +741,7 @@ function facingPoint(dist){const[dx,dy]=DIRS[P.dir];return[P.x+8+dx*dist,P.y+11+
 function updPlayer(){
  if(P.inv)P.inv--;
  if(P.fall){P.fall++;if(P.fall===40){P.fall=0;P.x=room.entry.x;P.y=room.entry.y;P.inv=0;hurt(2,P.x+8,P.y);P.kbt=0}return}
- if(P.rope){updRope();return}
+ if(P.rope){updRope();return}freeGuard();
  if(P.kbt){P.kbt--;moveE(P,P.kbx,0,'player',PBOX);moveE(P,0,P.kby,'player',PBOX);checkEdge();return}
  if(P.atk){P.atk--;if(P.atk>=4&&P.atk<=12)batonHit();}
  if(P.beam){P.beam--;if(P.beam%3===0)beamHit()}
@@ -781,9 +781,14 @@ function interact(){const[fx,fy]=facingPoint(12),tx=Math.floor(fx/16),ty=Math.fl
  const ak=artFacing();if(ak){artView=ak;mode='art';if(!S.f['art:'+ak]){S.f['art:'+ak]=1;save()}sfx('menu');return true}
  for(const n of room.npcs){if(ov([fx-4,fy-4,8,8],[n.x,n.y,16,16])){const turn={u:'d',d:'u',l:'r',r:'l'};n.dir=turn[P.dir];say(npcText(n.k));return true}}
  return false}
+// The spot beside post (tx,ty) where a pull in this direction ends: firm floor, not water, wall or gap.
+function ropeSafe(tx,ty,dx,dy){const x=dx?(tx-dx)*16:tx*16,y=dy?(ty-dy)*16-4:ty*16-3;return !blocked(x+PBOX[0],y+PBOX[1],PBOX[2],PBOX[3],'player',P)&&tile(Math.floor((x+8)/16),Math.floor((y+12)/16))!=='P'}
+let trapT=0;
+// Safety net: a guard who somehow stands inside water or a wall goes back to the doorway.
+function freeGuard(){if(!blocked(P.x+PBOX[0],P.y+PBOX[1],PBOX[2],PBOX[3],'player',P)){trapT=0;return}if(++trapT<45)return;trapT=0;P.x=room.entry.x;P.y=room.entry.y;P.inv=60;toast={t:120,s:'Back to the doorway'}}
 function ropeTarget(){const[dx,dy]=DIRS[P.dir],cx=P.x+8,cy=P.y+11;let best=null;
  for(let ty=0;ty<11;ty++)for(let tx=0;tx<16;tx++){if(room.tiles[ty][tx]!=='O')continue;const px=tx*16+8,py=ty*16+8,al=(px-cx)*dx+(py-cy)*dy,pe=Math.abs((px-cx)*dy-(py-cy)*dx);
-  if(al<10||al>124||pe>15)continue;let ok=true;const n=Math.ceil(al/4);for(let i=1;i<n;i++){const qx=cx+(px-cx)*i/n,qy=cy+(py-cy)*i/n,qtx=Math.floor(qx/16),qty=Math.floor(qy/16);if(qtx===tx&&qty===ty)break;const c=tile(qtx,qty);if(SOLID.has(c)&&!'Ww'.includes(c)){ok=false;break}}
+  if(al<10||al>124||pe>15||!ropeSafe(tx,ty,dx,dy))continue;let ok=true;const n=Math.ceil(al/4);for(let i=1;i<n;i++){const qx=cx+(px-cx)*i/n,qy=cy+(py-cy)*i/n,qtx=Math.floor(qx/16),qty=Math.floor(qy/16);if(qtx===tx&&qty===ty)break;const c=tile(qtx,qty);if(SOLID.has(c)&&!'Ww'.includes(c)){ok=false;break}}
   if(ok&&(!best||al<best.al))best={tx,ty,px,py,al}}
  for(const e of room.ents){if(e.t!=='dragon'||e.st==='ground')continue;const px=e.x+16,py=e.y+4,al=(px-cx)*dx+(py-cy)*dy,pe=Math.abs((px-cx)*dy-(py-cy)*dx);if(al>8&&al<150&&pe<30)return{drag:e,px,py,al}}
  return best}
@@ -814,6 +819,7 @@ function updRope(){const r=P.rope;
   if(r.tgt){r.d=Math.min(r.d+5,r.tgt.al);if(r.d>=r.tgt.al){r.st='pull';r.ptx=r.tgt.tx;r.pty=r.tgt.ty;P.pull=true;sfx('clink')}return}for(let i=0;i<5;i++){r.d++;const tx=r.x+r.dx*r.d,ty=r.y+r.dy*r.d;
    // check posts / solids with two probes
    for(const s of[-3,0,3]){const qx=tx+(r.dy?s:0),qy=ty+(r.dx?s:0),c=tile(Math.floor(qx/16),Math.floor(qy/16));
+    if(c==='O'&&!ropeSafe(Math.floor(qx/16),Math.floor(qy/16),r.dx,r.dy)){r.st='back';sfx('clink');return}
     if(c==='O'){r.st='pull';r.ptx=Math.floor(qx/16);r.pty=Math.floor(qy/16);P.pull=true;sfx('clink');return}
     if(s===0&&SOLID.has(c)&&!'Ww'.includes(c)){r.st='back';sfx('clink');return}}
    for(const e of room.ents){if(ov([tx-3,ty-3,6,6],boxOf(e))){r.st='back';if(e.t==='dragon'){if(e.st!=='ground'){e.st='ground';e.tm=170;sfx('roar');for(let k=0;k<14;k++)room.parts.push({x:e.x+16,y:e.y+24,vx:rnd(-2,2),vy:rnd(-1,0),l:30,c:'#aaa'})}}else{e.stun=Math.max(e.stun,60);if(e.t==='lion'){e.st='pace';e.vx=e.vy=0}}return}}

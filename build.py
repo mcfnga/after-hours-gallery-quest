@@ -39,6 +39,16 @@ function loadSave(){try{const s=localStorage.getItem(SK);if(s){const d=JSON.pars
 r(" if(c==='H'&&room.mapId==='garden'){"," if(c==='H'&&room.shut){say(['The door is barred until every creature in here is beaten.',...(room.ents.some(e=>e.t==='shade')?[SHADETIP()]:[]),'To leave now, press Start and then A. That takes you back to the entrance.']);room.msgCd=60}\n if(c==='H'&&room.mapId==='garden'){")
 r("function bump(fx,fy){","const SHADETIP=()=>'Your baton passes through shades. '+(S.sel==='flashlight'?'':'Press '+(isTouch?'Swap':'C')+' to pick the Flashlight. ')+'Shine the Flashlight on one with A, then strike it with B.';\nfunction bump(fx,fy){")
 r(" renderBg();save()}\nfunction setShut"," if(room.shut){toast={t:220,s:'The door is barred!'};if(S.it.flashlight&&!F('tip:shade')&&room.ents.some(e=>e.t==='shade')){S.f['tip:shade']=1;say(['The door is barred until every creature in here is beaten.',SHADETIP()])}}\n renderBg();save()}\nfunction setShut")
+# ---- the rope only pulls the guard to a spot where they can stand ----
+r("function ropeTarget(){","""// The spot beside post (tx,ty) where a pull in this direction ends: firm floor, not water, wall or gap.
+function ropeSafe(tx,ty,dx,dy){const x=dx?(tx-dx)*16:tx*16,y=dy?(ty-dy)*16-4:ty*16-3;return !blocked(x+PBOX[0],y+PBOX[1],PBOX[2],PBOX[3],'player',P)&&tile(Math.floor((x+8)/16),Math.floor((y+12)/16))!=='P'}
+let trapT=0;
+// Safety net: a guard who somehow stands inside water or a wall goes back to the doorway.
+function freeGuard(){if(!blocked(P.x+PBOX[0],P.y+PBOX[1],PBOX[2],PBOX[3],'player',P)){trapT=0;return}if(++trapT<45)return;trapT=0;P.x=room.entry.x;P.y=room.entry.y;P.inv=60;toast={t:120,s:'Back to the doorway'}}
+function ropeTarget(){""")
+r("if(al<10||al>124||pe>15)continue;","if(al<10||al>124||pe>15||!ropeSafe(tx,ty,dx,dy))continue;")
+r("if(c==='O'){r.st='pull';","if(c==='O'&&!ropeSafe(Math.floor(qx/16),Math.floor(qy/16),r.dx,r.dy)){r.st='back';sfx('clink');return}\n    if(c==='O'){r.st='pull';")
+r(" if(P.rope){updRope();return}"," if(P.rope){updRope();return}freeGuard();")
 # ---- a crate that can no longer reach its gold plate slides back to where it started ----
 r("function updCrates(){for(const c of room.crates){","""// Can the guard, from here, still push crate c onto the plate? Tries every push.
 function crateOK(c){let sx=-1,sy=0;room.tiles.forEach((r,y)=>r.forEach((q,x)=>{if(q==='S'){sx=x;sy=y}}));if(sx<0)return true;
