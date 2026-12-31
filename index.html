@@ -492,7 +492,7 @@ function enterRoom(mapId,key,px,py){
  const M=MAPS[mapId],D=M.rooms[key];
  room={art:ARTPLACE[mapId+':'+key]||[],mapId,key,M,D,o:M.over?0:1,ents:[],crates:[],proj:[],pick:[],parts:[],npcs:[],entry:{x:px,y:py},hx:mapId.length*31+key.charCodeAt(0)*7,hy:key.charCodeAt(2)*13,bossT:0,msgCd:0,hinted:{}};
  room.tiles=buildTiles();
- room.tiles.forEach((r,y)=>r.forEach((c,x)=>{if(c==='B'){r[x]='.';room.crates.push({x:x*16,y:y*16,mx:0,my:0,mt:0,lock:false})}}));
+ room.tiles.forEach((r,y)=>r.forEach((c,x)=>{if(c==='B'){r[x]='.';room.crates.push({x0:x*16,y0:y*16,x:x*16,y:y*16,mx:0,my:0,mt:0,lock:false})}}));
  if(F('sw:'+mapId+':'+key)){room.tiles.forEach((r,y)=>r.forEach((c,x)=>{if(c==='S'&&room.crates[0]){room.crates[0].x=x*16;room.crates[0].y=y*16;room.crates[0].lock=true}}))}
  placeChest();placeAfter();
  (D.npcs||[]).forEach(n=>room.npcs.push({k:n.k,x:(n.x+room.o)*16,y:(n.y+room.o)*16}));
@@ -846,11 +846,22 @@ function checkEdge(){const b=pbox();let d=null;if(b[0]<=0)d='w';else if(b[0]+b[2
  enterRoom(room.mapId,nk,nx,ny);
  const dv=DV[d];scroll={t:0,n:32,dx:dv[0],dy:dv[1],oldPx:old.px,oldPy:old.py,px1:P.x,py1:P.y}}
 function bgG2(){bg2G.clearRect(0,0,W,H);bg2G.drawImage(bgC,0,0)}
-function updCrates(){for(const c of room.crates){if(c.mt){c.mt--;c.x+=c.mx;c.y+=c.my;if(!c.mt){const tx=Math.round(c.x/16),ty=Math.round(c.y/16);c.x=tx*16;c.y=ty*16;
+// Can the guard, from here, still push crate c onto the plate? Tries every push.
+function crateOK(c){let sx=-1,sy=0;room.tiles.forEach((r,y)=>r.forEach((q,x)=>{if(q==='S'){sx=x;sy=y}}));if(sx<0)return true;
+ const free=(x,y)=>x>0&&y>0&&x<15&&y<10&&!SOLID.has(tile(x,y))&&tile(x,y)!=='P',N=[[1,0],[-1,0],[0,1],[0,-1]],id=(x,y)=>y*16+x,seen=new Set,
+  walk=(gx,gy,cx,cy)=>{const s=new Set([id(gx,gy)]),q=[[gx,gy]];while(q.length){const[x,y]=q.pop();for(const[a,b]of N)if(free(x+a,y+b)&&!(x+a===cx&&y+b===cy)&&!s.has(id(x+a,y+b))){s.add(id(x+a,y+b));q.push([x+a,y+b])}}return s};
+ const todo=[[c.x/16,c.y/16,clamp(Math.floor((P.x+8)/16),1,14),clamp(Math.floor((P.y+11)/16),1,9)]];
+ while(todo.length){const[cx,cy,gx,gy]=todo.pop();if(cx===sx&&cy===sy)return true;const w=walk(gx,gy,cx,cy),k=id(cx,cy)+'|'+Math.min(...w);if(seen.has(k))continue;seen.add(k);
+  for(const[a,b]of N)if(w.has(id(cx-a,cy-b))&&free(cx+a,cy+b))todo.push([cx+a,cy+b,cx,cy])}
+ return false}
+function crateBack(c){if(--c.bk>0)return;const at=[c.x0,c.y0,16,16];if(ov(pbox(),at)||room.ents.some(e=>ov(boxOf(e),at))){c.bk=1;return}
+ const puff=()=>{for(let i=0;i<10;i++)room.parts.push({x:c.x+8,y:c.y+8,vx:rnd(-1.6,1.6),vy:rnd(-1.6,1),l:24,c:['#c09060','#fff'][ri(2)]})};puff();c.x=c.x0;c.y=c.y0;c.bk=0;puff();sfx('secret')}
+function updCrates(){for(const c of room.crates){if(c.bk){crateBack(c);continue}if(c.mt){c.mt--;c.x+=c.mx;c.y+=c.my;if(!c.mt){const tx=Math.round(c.x/16),ty=Math.round(c.y/16);c.x=tx*16;c.y=ty*16;
   if(tile(tx,ty)==='S'&&!F('sw:'+room.mapId+':'+room.key)){c.lock=true;S.f['sw:'+room.mapId+':'+room.key]=1;sfx('secret');placeChest();unstick();renderBg();save()}
-  if(tile(tx,ty)==='P'){room.crates.splice(room.crates.indexOf(c),1);sfx('fall');return}}}}}
+  if(tile(tx,ty)==='P'){room.crates.splice(room.crates.indexOf(c),1);sfx('fall');return}
+  if(!c.lock&&!F('sw:'+room.mapId+':'+room.key)&&!crateOK(c)){c.bk=50;toast={t:170,s:'Stuck! The crate goes back'}}}}}}
 function tryPush(){const[dx,dy]=DIRS[P.dir];const pb=pbox();const probe=[pb[0]+dx*3,pb[1]+dy*3,pb[2],pb[3]];
- for(const c of room.crates){if(c.mt||c.lock)continue;if(!ov(probe,[c.x,c.y,16,16]))continue;
+ for(const c of room.crates){if(c.mt||c.lock||c.bk)continue;if(!ov(probe,[c.x,c.y,16,16]))continue;
   // must be roughly aligned
   if(dx&&Math.abs((P.y+11)-(c.y+8))>11)continue;if(dy&&Math.abs((P.x+8)-(c.x+8))>11)continue;
   const ntx=c.x/16+dx,nty=c.y/16+dy,ch=tile(ntx,nty);if(SOLID.has(ch)||ntx<1||nty<1||ntx>14||nty>9)continue;
@@ -932,7 +943,7 @@ function drawAnim(){animShape();for(let y=0;y<11;y++)for(let x=0;x<16;x++){const
  if((c==='W'||c==='w')&&((frame>>4)+x*3+y*5)%7===0){ctx.fillStyle='#bcd8ff';ctx.fillRect(x*16+4+((frame>>3)%6),y*16+6,3,1)}
  if(c==='>'||c==='<'){ctx.fillStyle='#8a8c96';const o=((frame>>1)%16)*(c==='>'?1:-1);for(let i=-16;i<32;i+=8){const px=x*16+((i+o)%16+16)%16;ctx.fillRect(px,y*16+5,2,6)}}}
  if(room.D.lights){for(let i=0;i<40;i++){const x=(i*37)%W,y=i%2?8:H-10,on=((frame>>2)+i*7)%20<10;ctx.fillStyle=on?['#7fd7ff','#ffffff','#a08cff','#ffd27f'][i%4]:'#223';ctx.fillRect(x,y+((i*13)%5),2,2)}}
- for(const c of room.crates){ctx.fillStyle='#1b1b2f';ctx.fillRect(c.x,c.y,16,16);ctx.fillStyle=c.lock?'#a8823c':'#9a6a3a';ctx.fillRect(c.x+1,c.y+1,14,14);ctx.fillStyle='#7a4e26';ctx.fillRect(c.x+1,c.y+7,14,2);ctx.fillRect(c.x+7,c.y+1,2,14);ctx.fillStyle='#c09060';ctx.fillRect(c.x+1,c.y+1,14,1)}}
+ for(const c of room.crates){if(c.bk&&(frame>>2)%2)continue;ctx.fillStyle='#1b1b2f';ctx.fillRect(c.x,c.y,16,16);ctx.fillStyle=c.lock?'#a8823c':'#9a6a3a';ctx.fillRect(c.x+1,c.y+1,14,14);ctx.fillStyle='#7a4e26';ctx.fillRect(c.x+1,c.y+7,14,2);ctx.fillRect(c.x+7,c.y+1,2,14);ctx.fillStyle='#c09060';ctx.fillRect(c.x+1,c.y+1,14,1)}}
 function drawWorld(){const list=[];
  for(const n of room.npcs)list.push({y:n.y,f:()=>{const s=SPR[n.k==='super'?'super':n.k==='officer'?'officer':n.k==='cons'?'cons':n.k==='stranger'?'stranger':'docent'];const dd=n.k==='stranger'&&!n.dir?((frame>>6)%2?'l':'r'):(n.dir||'d');ctx.drawImage(s[dd][0],n.x,n.y-((frame>>5)%2))}});
  for(const e of room.ents)list.push({y:e.y+e.h,f:()=>drawEnemy(e)});

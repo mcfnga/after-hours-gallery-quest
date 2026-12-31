@@ -47,6 +47,7 @@ npm install playwright
 npx playwright install chromium
 node tests/keys.cjs           # every order of opening doors, plus saves that were stuck
 node tests/barred.cjs         # barred rooms explain themselves, and defeat always wakes up safe
+node tests/crates.cjs         # pushes the crates around at random and checks they can always be solved
 node tests/labels.cjs         # opens every top-down artwork label
 node tests/spawns.cjs         # checks every spot where the guard can appear
 node tests/sound.cjs          # music, effects and the sound button on a simulated phone

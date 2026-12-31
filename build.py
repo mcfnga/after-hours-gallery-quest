@@ -39,6 +39,22 @@ function loadSave(){try{const s=localStorage.getItem(SK);if(s){const d=JSON.pars
 r(" if(c==='H'&&room.mapId==='garden'){"," if(c==='H'&&room.shut){say(['The door is barred until every creature in here is beaten.',...(room.ents.some(e=>e.t==='shade')?[SHADETIP()]:[]),'To leave now, press Start and then A. That takes you back to the entrance.']);room.msgCd=60}\n if(c==='H'&&room.mapId==='garden'){")
 r("function bump(fx,fy){","const SHADETIP=()=>'Your baton passes through shades. '+(S.sel==='flashlight'?'':'Press '+(isTouch?'Swap':'C')+' to pick the Flashlight. ')+'Shine the Flashlight on one with A, then strike it with B.';\nfunction bump(fx,fy){")
 r(" renderBg();save()}\nfunction setShut"," if(room.shut){toast={t:220,s:'The door is barred!'};if(S.it.flashlight&&!F('tip:shade')&&room.ents.some(e=>e.t==='shade')){S.f['tip:shade']=1;say(['The door is barred until every creature in here is beaten.',SHADETIP()])}}\n renderBg();save()}\nfunction setShut")
+# ---- a crate that can no longer reach its gold plate slides back to where it started ----
+r("function updCrates(){for(const c of room.crates){","""// Can the guard, from here, still push crate c onto the plate? Tries every push.
+function crateOK(c){let sx=-1,sy=0;room.tiles.forEach((r,y)=>r.forEach((q,x)=>{if(q==='S'){sx=x;sy=y}}));if(sx<0)return true;
+ const free=(x,y)=>x>0&&y>0&&x<15&&y<10&&!SOLID.has(tile(x,y))&&tile(x,y)!=='P',N=[[1,0],[-1,0],[0,1],[0,-1]],id=(x,y)=>y*16+x,seen=new Set,
+  walk=(gx,gy,cx,cy)=>{const s=new Set([id(gx,gy)]),q=[[gx,gy]];while(q.length){const[x,y]=q.pop();for(const[a,b]of N)if(free(x+a,y+b)&&!(x+a===cx&&y+b===cy)&&!s.has(id(x+a,y+b))){s.add(id(x+a,y+b));q.push([x+a,y+b])}}return s};
+ const todo=[[c.x/16,c.y/16,clamp(Math.floor((P.x+8)/16),1,14),clamp(Math.floor((P.y+11)/16),1,9)]];
+ while(todo.length){const[cx,cy,gx,gy]=todo.pop();if(cx===sx&&cy===sy)return true;const w=walk(gx,gy,cx,cy),k=id(cx,cy)+'|'+Math.min(...w);if(seen.has(k))continue;seen.add(k);
+  for(const[a,b]of N)if(w.has(id(cx-a,cy-b))&&free(cx+a,cy+b))todo.push([cx+a,cy+b,cx,cy])}
+ return false}
+function crateBack(c){if(--c.bk>0)return;const at=[c.x0,c.y0,16,16];if(ov(pbox(),at)||room.ents.some(e=>ov(boxOf(e),at))){c.bk=1;return}
+ const puff=()=>{for(let i=0;i<10;i++)room.parts.push({x:c.x+8,y:c.y+8,vx:rnd(-1.6,1.6),vy:rnd(-1.6,1),l:24,c:['#c09060','#fff'][ri(2)]})};puff();c.x=c.x0;c.y=c.y0;c.bk=0;puff();sfx('secret')}
+function updCrates(){for(const c of room.crates){if(c.bk){crateBack(c);continue}""")
+r("if(tile(tx,ty)==='P'){room.crates.splice(room.crates.indexOf(c),1);sfx('fall');return}","if(tile(tx,ty)==='P'){room.crates.splice(room.crates.indexOf(c),1);sfx('fall');return}\n  if(!c.lock&&!F('sw:'+room.mapId+':'+room.key)&&!crateOK(c)){c.bk=50;toast={t:170,s:'Stuck! The crate goes back'}}")
+r("room.crates.push({x:x*16,y:y*16,","room.crates.push({x0:x*16,y0:y*16,x:x*16,y:y*16,")
+r("if(c.mt||c.lock)continue;if(!ov(probe","if(c.mt||c.lock||c.bk)continue;if(!ov(probe")
+r("for(const c of room.crates){ctx.fillStyle='#1b1b2f';","for(const c of room.crates){if(c.bk&&(frame>>2)%2)continue;ctx.fillStyle='#1b1b2f';")
 # doorway into the side view
 r("const D=room.D;if(D.exits&&D.exits[d]){if(!fade)","const D=room.D,l=sideDoor(d);if(l>=0){if(!fade){const no=SIDE[l].need();if(no){P.x=clamp(P.x,4,W-20);say(no)}else{fade={t:0,side:l};sfx('door')}}return}if(D.exits&&D.exits[d]){if(!fade)")
 r("if(!room.M.rooms[nk]){","if(!room.M.rooms[nk]){if(room.mapId==='eb'&&room.key==='1,2'&&d==='e'&&!room.msgCd){P.x=W-20;say('The Library is quiet now. Every word is back on its page.');room.msgCd=60}")
