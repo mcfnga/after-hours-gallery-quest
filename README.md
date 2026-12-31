@@ -49,6 +49,8 @@ node tests/keys.cjs           # every order of opening doors, plus saves that we
 node tests/barred.cjs         # barred rooms explain themselves, and defeat always wakes up safe
 node tests/crates.cjs         # pushes the crates around at random and checks they can always be solved
 node tests/rope.cjs           # throws the rope from everywhere and checks the guard always lands somewhere safe
+node tests/fuzz.cjs           # random play in every rope room, and the way back from every water square
+node tests/version.cjs        # the version label and the update notice
 node tests/labels.cjs         # opens every top-down artwork label
 node tests/spawns.cjs         # checks every spot where the guard can appear
 node tests/sound.cjs          # music, effects and the sound button on a simulated phone
@@ -71,3 +73,7 @@ Most of the works shown are marked open access in that data. These four West Bui
 - The Shaw 54th Regiment Memorial, Augustus Saint-Gaudens (a long-term loan)
 
 The side-view lettering is based on Press Start 2P, under the SIL Open Font License in `src/FONT-LICENSE.txt`. No license has been chosen for the rest of this repository.
+
+## Releasing
+
+Raise the number in `version.txt`, run `python3 build.py`, and push both. Pages that are still open see the new number and offer the update.

@@ -19,6 +19,8 @@ canvas{display:block;image-rendering:pixelated;background:#000;outline:none}
 #legend b{color:var(--ink);font-weight:600}
 .pad{display:none;flex:none;position:relative}
 body.touch .pad{display:block}
+#ver{position:fixed;top:calc(6px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));font:600 11px/20px system-ui,sans-serif;color:#7f89b8;z-index:2;touch-action:manipulation}
+#ver.new{font-size:14px;line-height:36px;padding:0 14px;border-radius:18px;background:#e3b04a;color:#0d1024;cursor:pointer}
 #snd{display:none;position:fixed;top:calc(6px + env(safe-area-inset-top));right:calc(6px + env(safe-area-inset-right));width:44px;height:44px;touch-action:manipulation;z-index:2}
 #snd canvas{width:100%;height:100%;background:none;image-rendering:auto;pointer-events:none}
 body.touch #snd{display:block}
@@ -36,6 +38,7 @@ body.top #bX{visibility:visible}
 #ctl{display:flex;width:100%;max-width:440px;justify-content:space-between;align-items:center;padding:0 4px}
 </style></head><body>
 <div id="snd" role="button"></div>
+<div id="ver" role="button"></div>
 <div id="app">
  <div id="row">
   <div id="L" class="pad"><div id="dpad" role="img" aria-label="Directional pad"></div></div>
@@ -1825,6 +1828,11 @@ function clear(){rc(ctx,0,0,W,H,15);ctxt(['THE WALKWAY IS QUIET','THE PALACE IS 
 function tick(){if(mode==='top'){frame++;TOP.update();for(const k in tap)tap[k]=0;return}update();if(finish&&!dlg&&mode==='play'&&++clearT>50){finish=0;gate=null;mode='clear';clearT=0;music('win');const k=SK+'.best'+(sc.lv||'');newB=0;try{const o=+localStorage.getItem(k)||0;if(!o||st.t<o){newB=1;localStorage.setItem(k,st.t)}}catch(e){}}}
 let last=performance.now(),acc=0,auto=true;
 function loop(n){if(auto){acc+=Math.min(100,n-last);last=n;pollPad();while(acc>=1000/60){tick();acc-=1000/60}draw()}requestAnimationFrame(loop)}
+const VER='11',vEl=$('ver');vEl.textContent='Version '+VER;let newer='';
+function takeNew(){if(!newer)return;try{if(Q)keep();else if(mode==='top')TOP.save()}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(newer))}
+async function lookNew(){if(!/\.github\.io$/.test(location.hostname)||newer)return;try{const q=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!q.ok)return;const n=(await q.text()).trim();if(!/^\d+$/.test(n)||+n<=+VER)return;
+ newer=n;vEl.textContent='New version: tap to update';vEl.classList.add('new');if(mode==='title'&&!location.search.includes('v='+n))takeNew()}catch(e){}}
+vEl.addEventListener('click',takeNew);lookNew();setInterval(()=>{if(!document.hidden)lookNew()},120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)lookNew()});addEventListener('pageshow',e=>{if(e.persisted)lookNew()});
 function boot(){requestAnimationFrame(loop)}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
 cv.focus();

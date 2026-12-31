@@ -304,5 +304,16 @@ h[0]=re.sub(r"if\(hot&&hot\.snapshot\).*?:\{\}\);","",h[0],count=1)
 i=h[0].index("<script>\nlet TOP=null;const GAME={};\n")+len("<script>\nlet TOP=null;const GAME={};\n")
 h[0]=h[0][:i]+"// ########## the top-down game ##########\n{"+g[0]+"}\n// ########## the side view, which also runs the page ##########\n"+h[0][i:]
 import sys;sys.path.insert(0,HERE);import fights;h[0]=fights.apply(h[0])
+# The version number is always on screen. On the website, the page also looks for a newer version.txt and offers it, or takes it by itself on the title screen.
+VER=open(os.path.join(HERE,'version.txt')).read().strip()
+r('<div id="snd" role="button"></div>','<div id="snd" role="button"></div>\n<div id="ver" role="button"></div>')
+r("#snd{display:none;","#ver{position:fixed;top:calc(6px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));font:600 11px/20px system-ui,sans-serif;color:#7f89b8;z-index:2;touch-action:manipulation}\n#ver.new{font-size:14px;line-height:36px;padding:0 14px;border-radius:18px;background:#e3b04a;color:#0d1024;cursor:pointer}\n#snd{display:none;")
+r("\nfunction boot(){","""
+const VER='"""+VER+"""',vEl=$('ver');vEl.textContent='Version '+VER;let newer='';
+function takeNew(){if(!newer)return;try{if(Q)keep();else if(mode==='top')TOP.save()}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(newer))}
+async function lookNew(){if(!/\\\\.github\\\\.io$/.test(location.hostname)||newer)return;try{const q=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!q.ok)return;const n=(await q.text()).trim();if(!/^\\\\d+$/.test(n)||+n<=+VER)return;
+ newer=n;vEl.textContent='New version: tap to update';vEl.classList.add('new');if(mode==='title'&&!location.search.includes('v='+n))takeNew()}catch(e){}}
+vEl.addEventListener('click',takeNew);lookNew();setInterval(()=>{if(!document.hidden)lookNew()},120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)lookNew()});addEventListener('pageshow',e=>{if(e.persisted)lookNew()});
+function boot(){""".replace('\\\\','\\'))
 out=h[0].replace('@@FONT@@',src('font.txt').read());open(os.path.join(HERE,'index.html'),'w',encoding='utf-8').write(out)
 print('Wrote index.html,',len(out.encode()),'bytes')

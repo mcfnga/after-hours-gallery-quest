@@ -1,0 +1,13 @@
+// Plays the rope rooms with every creature present and random buttons (walking, rope, baton, being hit), and checks the guard is never caught
+// in water, a wall or a gap for more than a second. Also puts the guard in each water square and checks the way back.
+const {chromium}=require('playwright');const path=require('path'),FILE=process.argv[2]||path.join(__dirname,'../index.html');
+(async()=>{const b=await chromium.launch();const r=await Promise.all([['wb1','5,1',16,78],['wb1','1,1',224,78],['wb0','6,1',16,78],['eb','1,0',120,138],['eb','2,0',16,78]].map(async R=>{const p=await b.newPage();p.on('pageerror',e=>{console.log('ERR',e.message);process.exitCode=1});await p.goto('file://'+FILE);await p.waitForTimeout(200);return p.evaluate(([m,k,x,y])=>{const s=__side,G=__game,H=s.keys;s.manual();s.tt=1100;s.step(3);s.tap.start=1;s.step(30);G.clearDialog();Object.assign(G.S,{it:{flashlight:1,rope:1},sel:'rope'});Object.assign(G.S.f,{gin:1,'tip:shade':1,'boss:wb1':1});
+ const inWater=()=>{const P=G.P,T=G.room.tiles;for(const a of[3,12])for(const c of[6,14]){const q=(T[Math.floor((P.y+c)/16)]||[])[Math.floor((P.x+a)/16)];if('WwO'.includes(q))return q}return''};
+ let why='';let worst=0,run=0,throws=0,hits=0,where='',back=0,cells=0;G.enterRoom(m,k,x,y);let act='';const t0=performance.now();let f=0;
+ for(;f<40000&&performance.now()-t0<14000;f++){if(s.v.mode!=='top'||G.mode!=='play'){why='mode '+s.v.mode+'|'+G.mode+'|'+G.room.map+' '+G.room.key;break}if(G.room.key!==k)G.enterRoom(m,k,x,y);
+  if(G.fade||f%1500===0){G.enterRoom(m,k,x,y)}if(G.S.hp<4)G.S.hp=8;if(G.dialog)G.clearDialog();
+  if(f%14===0){for(const q in H)H[q]=0;act=['up','down','left','right'][Math.random()*4|0];H[act]=1;const P=G.P;if(P.x<8)H.left=0;if(P.x>232)H.right=0;if(P.y<8)H.up=0;if(P.y>148)H.down=0;if(Math.random()<.5){s.tap.a=1;throws++}else if(Math.random()<.2)s.tap.b=1}
+  const hp=G.S.hp;s.step(1);if(G.S.hp<hp)hits++;if(!G.P.rope&&!G.P.fall&&inWater()){if(++run>worst){worst=run;where=G.P.x.toFixed(0)+','+G.P.y.toFixed(0)}}else run=0}
+ for(const q in H)H[q]=0;G.enterRoom(m,k,x,y);const tiles=G.room.tiles.map(r=>[...r]);tiles.forEach((r,ty)=>r.forEach((c,tx)=>{if(!'Ww'.includes(c))return;cells++;for(const d of['left','']){G.enterRoom(m,k,x,y);G.room.ents.length=0;G.P.x=tx*16;G.P.y=ty*16-3;G.P.rope=null;if(d)H[d]=1;for(let i=0;i<60&&(i<2||inWater());i++)s.step(1);if(d)H[d]=0;if(!inWater())back++}}));
+ return{why,room:m+' '+k,frames:f,throws,hits,'longest in water (frames)':worst,where,'water squares':cells,'got back':back+'/'+cells*2}},R)}));
+r.forEach(q=>{console.log(JSON.stringify(q));if(q['longest in water (frames)']>60||q['got back']!==q['water squares']*2+'/'+q['water squares']*2)process.exitCode=1});await b.close()})()
