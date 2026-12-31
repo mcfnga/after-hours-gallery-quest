@@ -277,5 +277,6 @@ r("function boot(d){if(d&&d.st){st=d.st;load(d.si,st.ck);mode='pause'}","functio
 h[0]=re.sub(r"if\(hot&&hot\.snapshot\).*?:\{\}\);","",h[0],count=1)
 i=h[0].index("<script>\nlet TOP=null;const GAME={};\n")+len("<script>\nlet TOP=null;const GAME={};\n")
 h[0]=h[0][:i]+"// ########## the top-down game ##########\n{"+g[0]+"}\n// ########## the side view, which also runs the page ##########\n"+h[0][i:]
+import sys;sys.path.insert(0,HERE);import fights;h[0]=fights.apply(h[0])
 out=h[0].replace('@@FONT@@',src('font.txt').read());open(os.path.join(HERE,'index.html'),'w',encoding='utf-8').write(out)
 print('Wrote index.html,',len(out.encode()),'bytes')
